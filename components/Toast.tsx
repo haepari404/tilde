@@ -1,0 +1,27 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { takeToast } from "@/lib/toast";
+
+const SHOW_MS = 2000;
+
+export function Toast() {
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const next = takeToast();
+    if (!next) return;
+    setMessage(next);
+    const timer = setTimeout(() => setMessage(null), SHOW_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!message) return null;
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-50 flex justify-center px-5">
+      <p role="status" className="rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white shadow-lg">
+        {message}
+      </p>
+    </div>
+  );
+}

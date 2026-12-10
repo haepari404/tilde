@@ -4,6 +4,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { QUESTIONS, type Answers, type Item } from "@/lib/types";
 import { loadSaved } from "@/lib/saved";
+import { formatPrice } from "@/lib/format";
+import { guessKind } from "@/lib/kind";
+import { Silhouette } from "./HeroCollage";
 import { ItemForm } from "./ItemForm";
 import { ResultView } from "./ResultView";
 import { Logo } from "./ui";
@@ -19,7 +22,8 @@ export function TryFlow() {
   const [item, setItem] = useState<Item | null>(null);
   const [answers, setAnswers] = useState<Partial<Answers>>({});
 
-  const go = (step: number) => window.history.pushState(null, "", `/try?step=${step}`);
+  // 단계를 바꿀 때 방문 기록을 쌓지 않는다(replace). 입력·질문·결과 화면이 기록에 남지 않는다
+  const go = (step: number) => window.history.replaceState(null, "", `/try?step=${step}`);
 
   // 기다리던 상품을 다시 판단할 때는 질문부터
   useEffect(() => {
@@ -37,7 +41,7 @@ export function TryFlow() {
   function restart() {
     setItem(null);
     setAnswers({});
-    window.history.pushState(null, "", "/try");
+    window.history.replaceState(null, "", "/try");
   }
 
   if (waitingId) return null;
@@ -47,7 +51,7 @@ export function TryFlow() {
   return (
     <>
       <header className="flex items-center gap-1 px-3 pb-1 pt-[calc(env(safe-area-inset-top)+0.25rem)]">
-        <button type="button" aria-label="뒤로 가기" onClick={() => router.back()} className="h-11 w-11 text-2xl">
+        <button type="button" aria-label="뒤로 가기" onClick={() => (step >= 1 && step < RESULT ? go(step - 1) : router.back())} className="h-11 w-11 text-2xl">
           ‹
         </button>
         <Logo />
@@ -65,7 +69,18 @@ export function TryFlow() {
       )}
 
       {question && (
-        <div className="px-5 pt-4">
+        <div className="px-5 pt-2">
+          {item && (
+            <div className="mb-4 flex items-center gap-3 rounded-xl bg-soft p-2">
+              <Silhouette kind={guessKind(item.name)} className="h-10 w-9 shrink-0 rounded-lg" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold">{item.name}</p>
+                <p className="text-xs text-sub">
+                  {item.mall} · {formatPrice(item.price)}
+                </p>
+              </div>
+            </div>
+          )}
           <p className="text-sm font-bold text-sub">
             {step}/{QUESTIONS.length}
           </p>

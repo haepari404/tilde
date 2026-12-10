@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { trackResultView } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
@@ -12,6 +13,7 @@ import { loadSaved, removeSaved, saveItem } from "@/lib/saved";
 import { BuyLink } from "./BuyLink";
 import { CREAM, INK, Piece, RoughFilter, Silhouette, SPARKLE } from "./HeroCollage";
 import { mallLabel } from "@/lib/search";
+import { queueToast } from "@/lib/toast";
 import { BottomBar, primaryClass } from "./ui";
 
 const STAMP: Record<Verdict, string> = {
@@ -53,6 +55,7 @@ function StampCard({ kind, verdict }: { kind: Kind; verdict: Verdict }) {
 }
 
 export function ResultView({ item, answers, onRestart }: { item: Item; answers: Answers; onRestart: () => void }) {
+  const router = useRouter();
   const { verdict, reason } = judge(answers, item.price);
   const kind = guessKind(item.name);
   const [target, setTarget] = useState(() => {
@@ -87,6 +90,10 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
   function save() {
     const ok = saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "wait", targetPrice: target });
     setSaved(ok ? "yes" : "failed");
+    if (!ok) return;
+    // push가 아니라 replace: 입력·질문·결과 화면이 방문 기록에 남지 않게 한다
+    queueToast("다시 볼 상품에 담았어요");
+    router.replace("/");
   }
 
   return (
@@ -173,9 +180,16 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
             </div>
           </>
         ) : (
-          <button type="button" onClick={onRestart} className="block w-full py-3 text-sm text-sub underline">
-            하나 더 해보기
-          </button>
+          <div className="flex justify-center gap-5">
+            <button type="button" onClick={onRestart} className="py-3 text-sm text-sub underline">
+              하나 더 해보기
+            </button>
+            {verdict === "지금 사요" && (
+              <button type="button" onClick={() => router.replace("/")} className="py-3 text-sm text-sub underline">
+                홈으로
+              </button>
+            )}
+          </div>
         )}
       </BottomBar>
     </>

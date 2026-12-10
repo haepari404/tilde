@@ -11,7 +11,7 @@ const isItem = (v: unknown): v is SavedItem => {
   );
 };
 
-/** 저장된 글을 읽는다. verdict가 없던 예전 값은 "wait"으로 본다. 오래된 것부터 */
+/** 저장된 글을 읽는다. verdict가 없던 예전 값은 "wait"으로 본다. 최신순 */
 export function parseSaved(raw: string | null): SavedItem[] {
   try {
     const data: unknown = JSON.parse(raw ?? "[]");
@@ -19,7 +19,7 @@ export function parseSaved(raw: string | null): SavedItem[] {
     return data
       .filter(isItem)
       .map((item) => ({ ...item, verdict: item.verdict === "buy" ? ("buy" as const) : ("wait" as const) }))
-      .sort((a, b) => a.decidedAt - b.decidedAt);
+      .sort((a, b) => b.decidedAt - a.decidedAt);
   } catch {
     return [];
   }

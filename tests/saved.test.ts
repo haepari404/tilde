@@ -12,14 +12,14 @@ test("verdict가 없던 예전 저장값은 기다려요로 읽는다", () => {
   assert.equal(item.targetPrice, 50000);
 });
 
-test("지금 사요 항목을 읽고 오래된 것부터 정렬한다", () => {
+test("지금 사요 항목을 읽고 최신순으로 정렬한다", () => {
   const list = parseSaved(
     JSON.stringify([
       { ...base, id: "new", decidedAt: 9, verdict: "buy" },
       { ...base, id: "old", decidedAt: 2, verdict: "wait" },
     ]),
   );
-  assert.deepEqual(list.map((s) => [s.id, s.verdict]), [["old", "wait"], ["new", "buy"]]);
+  assert.deepEqual(list.map((s) => [s.id, s.verdict]), [["new", "buy"], ["old", "wait"]]);
 });
 
 test("망가진 값은 빈 목록이다", () => {

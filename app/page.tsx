@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import Link from "next/link";
 import { SampleCard } from "@/components/SampleCard";
+import { Toast } from "@/components/Toast";
 import { SavedList } from "@/components/SavedList";
 import { BottomBar, Logo, primaryClass } from "@/components/ui";
 
@@ -13,6 +14,7 @@ export const viewport: Viewport = { themeColor: MAGENTA };
 export default function Home() {
   return (
     <>
+      <Toast />
       <div className="pt-[env(safe-area-inset-top)] pb-10" style={{ background: MAGENTA, color: CREAM_TEXT }}>
         <div className="px-5" style={{ color: CREAM_TEXT }}>
           <Logo light />

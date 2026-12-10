@@ -2,7 +2,7 @@ export const MALLS = ["무신사", "29CM", "지그재그", "에이블리", "기�
 export type Mall = (typeof MALLS)[number];
 
 export const QUESTIONS = [
-  { key: "when", title: "언제 입을 거예요?", options: ["이번 주", "이번 시즌", "언젠가"] },
+  { key: "when", title: "언제 쓸 것 같아요?", options: ["이번 주", "이번 시즌", "언젠가"] },
   { key: "similar", title: "비슷한 거 이미 있어요?", options: ["없어요", "비슷한 게 있어요"] },
   { key: "price", title: "가격은 어때요?", options: ["괜찮아요", "세일 기다리는 중", "좀 비싸요"] },
 ] as const;
