@@ -1,6 +1,8 @@
-// 홈 상단의 오려 붙인 상품 실루엣. 외부 이미지 없이 SVG로만 그린다.
-const BERRY = "#9c1749";
-const CREAM = "#f6eedc";
+import type { Kind } from "@/lib/kind";
+
+// 결론 카드와 예시 카드의 오려 붙인 상품 실루엣. 외부 이미지 없이 SVG로만 그린다.
+export const CREAM = "#f6eedc";
+export const INK = "#17171a";
 
 type Point = [number, number];
 
@@ -22,6 +24,16 @@ function cut(points: Point[], seed: number) {
   });
   return `M${out.join("L")}Z`;
 }
+
+const PANTS = cut(
+  [[-25, -45], [25, -46], [27, -34], [34, 46], [12, 47], [1, -8], [-1, -8], [-12, 47], [-34, 45], [-27, -34]],
+  440,
+);
+const COAT = cut(
+  [[-15, -48], [0, -28], [15, -48], [30, -42], [40, -24], [49, 28], [36, 32], [27, -6], [34, 49], [-34, 48], [-27, -6], [-36, 32], [-49, 27], [-40, -25], [-30, -42]],
+  490,
+);
+const TAG = cut([[-4, -46], [26, -30], [28, 44], [-30, 46], [-31, -29]], 560);
 
 // 각 실루엣은 (0,0)을 중심으로 약 100x100 크기
 const TEE = cut(
@@ -57,62 +69,76 @@ const SKIRT = cut(
 );
 const SKIRT_BAND_GAP = cut([[-24, -32], [24, -33], [24, -29], [-24, -28]], 400);
 
-const SPARKLE = "M0 -10C1 -3 3 -1 8 0C3 1 1 3 0 10C-1 3 -3 1 -8 0C-3 -1 -1 -3 0 -10Z";
-const SPARKLES: [number, number, number][] = [
-  [30, 36, 0.9], [164, 124, 1.2], [260, 30, 0.7], [370, 190, 1], [135, 304, 0.8], [250, 178, 0.6], [26, 292, 1.1], [238, 312, 0.7],
-];
+export const SPARKLE = "M0 -10C1 -3 3 -1 8 0C3 1 1 3 0 10C-1 3 -3 1 -8 0C-3 -1 -1 -3 0 -10Z";
+const SHAPES: Record<Kind, string[]> = {
+  tee: [TEE],
+  bag: [BAG_HANDLE, BAG_BODY],
+  cardigan: [CARDIGAN],
+  shoe: [SHOE],
+  knit: [KNIT],
+  skirt: [SKIRT],
+  pants: [PANTS],
+  coat: [COAT],
+  tag: [TAG],
+};
+export type SilhouetteKind = Kind;
 
-const place = (x: number, y: number, rotate: number, scale: number) =>
-  `translate(${x} ${y}) rotate(${rotate}) scale(${scale})`;
+/** 배경색으로 오려낸 틈 (단추, 신발 끈, 허리선) */
+function Gaps({ kind }: { kind: SilhouetteKind }) {
+  if (kind === "cardigan") {
+    return [2, 15, 28].map((cy) => <circle key={cy} cx="-5" cy={cy} r="2.2" />);
+  }
+  if (kind === "shoe") {
+    return (
+      <>
+        <path d={SHOE_SOLE_GAP} />
+        <path d="M-9-17 3-22 5-19-7-14ZM-1-10 11-15 13-12 1-7ZM8-4 19-9 21-6 10-1Z" />
+      </>
+    );
+  }
+  if (kind === "coat") {
+    return (
+      <>
+        <rect x="-1.5" y="-24" width="3" height="72" />
+        <circle cx="8" cy="-6" r="2.4" />
+        <circle cx="8" cy="12" r="2.4" />
+      </>
+    );
+  }
+  if (kind === "tag") return <circle cx="-2" cy="-28" r="5" />;
+  return kind === "skirt" ? <path d={SKIRT_BAND_GAP} /> : null;
+}
 
-export function HeroCollage() {
+/** 종이를 거칠게 오린 가장자리. 히어로 일러스트와 같은 느낌을 낸다 */
+export function RoughFilter() {
   return (
-    <div className="h-[40dvh] max-h-[400px] min-h-60 w-full shrink-0" style={{ background: BERRY }}>
-      <svg
-        viewBox="0 0 390 338"
-        className="h-full w-full"
-        role="img"
-        aria-label="티셔츠, 가방, 가디건, 신발, 니트, 스커트 실루엣. 가디건에는 59,000원 가격표"
-      >
-        <g fill={CREAM}>
-          <path d={TEE} transform={place(88, 82, -9, 1.2)} />
-          <g transform={place(204, 66, 10, 0.86)}>
-            <path d={BAG_HANDLE} />
-            <path d={BAG_BODY} />
-          </g>
-          <path d={SHOE} transform={place(72, 232, -13, 1.04)} />
-          <path d={KNIT} transform={place(188, 226, 6, 1.18)} />
-          <g transform={place(318, 264, -10, 0.98)}>
-            <path d={SKIRT} />
-          </g>
-          <path d={CARDIGAN} transform={place(309, 99, 8, 1.18)} />
-          {SPARKLES.map(([x, y, s]) => (
-            <path key={`${x}-${y}`} d={SPARKLE} transform={place(x, y, 0, s)} />
-          ))}
-        </g>
+    <filter id="paper-rough" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" />
+    </filter>
+  );
+}
 
-        {/* 배경색으로 오려낸 틈 */}
-        <g fill={BERRY}>
-          <g transform={place(72, 232, -13, 1.04)}>
-            <path d={SHOE_SOLE_GAP} />
-            <path d="M-9-17 3-22 5-19-7-14ZM-1-10 11-15 13-12 1-7ZM8-4 19-9 21-6 10-1Z" />
-          </g>
-          <path d={SKIRT_BAND_GAP} transform={place(318, 264, -10, 0.98)} />
-          <g transform={place(309, 99, 8, 1.18)}>
-            <circle cx="-5" cy="2" r="2.2" />
-            <circle cx="-5" cy="15" r="2.2" />
-            <circle cx="-5" cy="28" r="2.2" />
-          </g>
-        </g>
+export function Piece({ kind, transform }: { kind: SilhouetteKind; transform?: string }) {
+  return (
+    <g transform={transform} filter="url(#paper-rough)">
+      <g fill={INK}>
+        {SHAPES[kind].map((d) => <path key={d} d={d} />)}
+      </g>
+      <g fill={CREAM}>
+        <Gaps kind={kind} />
+      </g>
+    </g>
+  );
+}
 
-        {/* 가격 스티커는 가디건에만 */}
-        <g transform="translate(322 150) rotate(-7)">
-          <rect x="-39" y="-14" width="78" height="28" rx="14" fill="#d12265" stroke="#fff" strokeWidth="2.5" />
-          <text y="4.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">
-            59,000원
-          </text>
-        </g>
-      </svg>
-    </div>
+export function Silhouette({ kind, className = "" }: { kind: SilhouetteKind; className?: string }) {
+  return (
+    <svg viewBox="-60 -60 120 120" aria-hidden className={className} style={{ background: CREAM }}>
+      <defs>
+        <RoughFilter />
+      </defs>
+      <Piece kind={kind} transform="rotate(-6)" />
+    </svg>
   );
 }

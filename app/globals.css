@@ -15,3 +15,17 @@ body {
   color: var(--color-ink);
   word-break: keep-all;
 }
+
+/* 포커스는 파란 기본 테두리 대신 검정 2px */
+:focus-visible,
+input:focus {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

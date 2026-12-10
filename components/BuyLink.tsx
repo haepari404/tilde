@@ -1,19 +1,32 @@
-import { trackBuyClicked } from "@/lib/analytics";
-import { searchUrl } from "@/lib/search";
-import type { Product } from "@/lib/types";
+import { trackPurchaseClick } from "@/lib/analytics";
+import { mallLabel, searchUrl } from "@/lib/search";
+import type { Mall } from "@/lib/types";
+import type { Verdict } from "@/lib/verdict";
 
-export function BuyLink({ product, className }: { product: Product; className?: string }) {
-  const url = searchUrl(product);
-  if (!url) return <p className="text-center text-sm text-sub">쇼핑몰을 선택하면 구매하러 갈 수 있어요</p>;
+type Props = {
+  name: string;
+  mall: Mall;
+  price: number;
+  isSample?: boolean;
+  verdict?: Verdict;
+  label?: string;
+  className?: string;
+  onClick?: () => void;
+};
+
+export function BuyLink({ name, mall, price, isSample = false, verdict, label, className, onClick }: Props) {
   return (
     <a
-      href={url}
+      href={searchUrl(mall, name)}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => trackBuyClicked(product)}
-      className={className ?? "inline-block py-2 text-sm font-bold text-brand underline"}
+      onClick={() => {
+        trackPurchaseClick(isSample, mall, price, verdict);
+        onClick?.();
+      }}
+      className={className ?? "inline-block py-2 text-sm font-bold text-ink underline"}
     >
-      구매하러 가기
+      {label ?? `${mallLabel(mall)}에서 보기`}
     </a>
   );
 }

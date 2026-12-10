@@ -1,39 +1,19 @@
-export const MALLS = ["무신사", "29CM", "지그재그", "에이블리"] as const;
-export const CATEGORIES = [
-  "아우터", "니트", "상의", "하의", "원피스·스커트", "신발", "가방", "액세서리", "기타",
-] as const;
-export const MAX_FILES = 10;
-
+export const MALLS = ["무신사", "29CM", "지그재그", "에이블리", "기타"] as const;
 export type Mall = (typeof MALLS)[number];
-export type Category = (typeof CATEGORIES)[number];
-export type Decision = "미정" | "살래요" | "기다릴래요" | "안 살래요";
-export const CHOICES = ["살래요", "기다릴래요", "안 살래요"] as const;
 
-export type Box = { x: number; y: number; w: number; h: number };
+export const QUESTIONS = [
+  { key: "when", title: "언제 입을 거예요?", options: ["이번 주", "이번 시즌", "언젠가"] },
+  { key: "similar", title: "비슷한 거 이미 있어요?", options: ["없어요", "비슷한 게 있어요"] },
+  { key: "price", title: "가격은 어때요?", options: ["괜찮아요", "세일 기다리는 중", "좀 비싸요"] },
+] as const;
 
-export type ExtractedProduct = {
-  name: string;
-  brand: string | null;
-  price: number | null;
-  mall: Mall | null;
-  category: Category;
-  box: Box | null;
+export type Answers = {
+  when: (typeof QUESTIONS)[0]["options"][number];
+  similar: (typeof QUESTIONS)[1]["options"][number];
+  price: (typeof QUESTIONS)[2]["options"][number];
 };
 
-export type ExtractResponse = { products: ExtractedProduct[]; mock?: boolean };
-
-export type Product = {
-  id: string;
-  name: string;
-  brand: string | null;
-  price: number | null;
-  mall: Mall | null;
-  category: Category;
-  /** 캡처에서 잘라낸 사진. 잘라낼 수 없으면 null */
-  image: string | null;
-  sourceImage: string;
-  useThumbnail: boolean;
-  decision: Decision;
-  createdAt: number;
-  decidedAt: number | null;
-};
+export type Item = { id: string; name: string; price: number; mall: Mall };
+export type SavedVerdict = "buy" | "wait";
+/** 다시 볼 상품. "지금 사요"는 targetPrice가 없다 */
+export type SavedItem = Item & { answers: Answers; decidedAt: number; verdict: SavedVerdict; targetPrice?: number };
