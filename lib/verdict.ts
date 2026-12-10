@@ -27,5 +27,5 @@ export function judge(answers: Answers, price: number): Result {
   const rule = RULES.find((r) => r.when(answers));
   return rule
     ? { verdict: rule.verdict, reason: rule.reason(price) }
-    : { verdict: "지금 사요", reason: `곧 입고 겹치는 것도 없어서, ${formatPrice(price)}이 아깝지 않아요` };
+    : { verdict: "지금 사요", reason: `${answers.when === "이번 주" ? "이번 주" : "이번 시즌"}에 입을 데가 있고 겹치는 옷도 없어서, ${formatPrice(price)}이 아깝지 않아요` };
 }

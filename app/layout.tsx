@@ -2,17 +2,17 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "다시봄",
-  description: "살까 말까 고민되는 상품, 질문 3개로 결론 내요",
+  title: "틸다",
+  description: "찜해 둔 상품, 질문 3개로 살지 말지 정해 줘요",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#AD2758" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
       <body className="font-sans antialiased">
-        <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col">{children}</main>
+        <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col bg-white">{children}</main>
       </body>
     </html>
   );

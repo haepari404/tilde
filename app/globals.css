@@ -10,8 +10,19 @@
   --font-sans: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
+html,
 body {
-  background: #fff;
+  margin: 0;
+  padding: 0;
+}
+
+/* 데스크톱에서 앱 폭 바깥은 연한 회색. 앱 열(main)은 흰색 */
+html {
+  background: #f0f0f2;
+}
+
+body {
+  background: transparent;
   color: var(--color-ink);
   word-break: keep-all;
 }

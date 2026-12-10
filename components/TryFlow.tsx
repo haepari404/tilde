@@ -46,7 +46,7 @@ export function TryFlow() {
 
   return (
     <>
-      <header className="flex items-center gap-1 px-3 py-1">
+      <header className="flex items-center gap-1 px-3 pb-1 pt-[calc(env(safe-area-inset-top)+0.25rem)]">
         <button type="button" aria-label="뒤로 가기" onClick={() => router.back()} className="h-11 w-11 text-2xl">
           ‹
         </button>

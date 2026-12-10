@@ -1,41 +1,41 @@
+import type { Viewport } from "next";
 import Link from "next/link";
-import { SampleResult } from "@/components/SampleResult";
-import { BottomBar, Logo, primaryClass } from "@/components/ui";
+import { SampleCard } from "@/components/SampleCard";
 import { SavedList } from "@/components/SavedList";
+import { BottomBar, Logo, primaryClass } from "@/components/ui";
 
-const MAGENTA = "#AD2758"; // hero.svg 배경색과 같다
+const MAGENTA = "#AD2758"; // hero-top.svg 배경색과 같다
 const CREAM_TEXT = "#FFF8E7";
+
+// 상태바는 홈만 마젠타
+export const viewport: Viewport = { themeColor: MAGENTA };
 
 export default function Home() {
   return (
     <>
-      <div
-        className="relative flex min-h-[40dvh] flex-col overflow-hidden px-5 pb-12 pt-[env(safe-area-inset-top)]"
-        style={{ background: MAGENTA }}
-      >
-        {/* 실루엣은 위쪽에만 보이게 위로 정렬하고, 이미지 영역 끝에서 그대로 잘린다 */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hero.svg" alt="" className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)+2.75rem)] h-[56%] w-full object-cover object-top" />
-        <div className="relative">
+      <div className="pt-[env(safe-area-inset-top)] pb-10" style={{ background: MAGENTA, color: CREAM_TEXT }}>
+        <div className="px-5" style={{ color: CREAM_TEXT }}>
           <Logo light />
         </div>
-        <div className="relative mt-auto pt-24" style={{ color: CREAM_TEXT }}>
-          <span
-            className="rounded-full px-2.5 py-1 text-xs font-bold"
-            style={{ background: CREAM_TEXT, color: MAGENTA }}
-          >
-            예시
-          </span>
-          <h1 className="mt-2 text-2xl font-extrabold leading-tight">12개 중 4개는 지금 사도 돼요</h1>
+        {/* 위쪽 줄 실루엣만 담은 그림. 자르지 않고 가로로 꽉 채운다 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/hero-top.svg" alt="" className="block h-auto w-full" />
+        <div className="px-5 pt-2">
+          <h1 className="text-2xl font-extrabold leading-tight">
+            찜해 둔 거, 살까 말까
+            <br />
+            대신 정해 줄게요
+          </h1>
+          <p className="mt-2 text-sm opacity-90">상품 하나, 질문 3개면 끝나요</p>
         </div>
       </div>
       <div className="relative -mt-6 flex-1 rounded-t-3xl bg-white pt-5">
         <SavedList />
-        <SampleResult />
+        <SampleCard />
       </div>
       <BottomBar>
         <Link href="/try" className={primaryClass}>
-          내 걸로 해보기
+          살까 말까 묻기
         </Link>
       </BottomBar>
     </>

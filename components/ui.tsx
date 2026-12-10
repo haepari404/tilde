@@ -19,7 +19,7 @@ export function Logo({ light = false }: { light?: boolean }) {
       <svg viewBox="0 0 12 16" aria-hidden className={`h-4 w-3 ${light ? "fill-[#FFF8E7]" : "fill-ink"}`}>
         <path d="M0 0h12v16l-6-4-6 4Z" />
       </svg>
-      다시봄
+      틸다
     </Link>
   );
 }

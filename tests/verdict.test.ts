@@ -28,7 +28,8 @@ test("18가지 답 조합의 결론", () => {
 
 test("이유 문구에 입력한 가격과 목표가가 들어간다", () => {
   const a = (when: string, similar: string, price: string) => ({ when, similar, price }) as Answers;
-  assert.equal(judge(a("이번 주", "없어요", "괜찮아요"), 59000).reason, "곧 입고 겹치는 것도 없어서, 59,000원이 아깝지 않아요");
+  assert.equal(judge(a("이번 주", "없어요", "괜찮아요"), 59000).reason, "이번 주에 입을 데가 있고 겹치는 옷도 없어서, 59,000원이 아깝지 않아요");
+  assert.equal(judge(a("이번 시즌", "없어요", "괜찮아요"), 59000).reason, "이번 시즌에 입을 데가 있고 겹치는 옷도 없어서, 59,000원이 아깝지 않아요");
   assert.equal(judge(a("이번 시즌", "없어요", "세일 기다리는 중"), 59000).reason, "50,000원까지 내려오면 사요");
   assert.equal(judge(a("언젠가", "비슷한 게 있어요", "괜찮아요"), 59000).reason, "비슷한 게 있고 입을 날도 없어서, 59,000원은 아껴도 돼요");
 });

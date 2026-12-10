@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { trackResultView } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { guessKind, type Kind } from "@/lib/kind";
+import { answerLabels } from "@/lib/chips";
 import { clampTarget, defaultTarget, TARGET_STEP } from "@/lib/target";
 import type { Answers, Item } from "@/lib/types";
 import { judge, type Verdict } from "@/lib/verdict";
@@ -17,12 +18,6 @@ const STAMP: Record<Verdict, string> = {
   "지금 사요": "border-brand text-brand",
   기다려요: "border-brand text-brand",
   "안 사도 돼요": "border-ink text-ink",
-};
-
-const CHIPS: { [K in keyof Answers]: Record<Answers[K], string> } = {
-  when: { "이번 주": "이번 주에 입어요", "이번 시즌": "이번 시즌에 입어요", 언젠가: "언젠가 입어요" },
-  similar: { 없어요: "비슷한 거 없어요", "비슷한 게 있어요": "비슷한 거 있어요" },
-  price: { 괜찮아요: "가격 괜찮아요", "세일 기다리는 중": "세일 기다려요", "좀 비싸요": "좀 비싸요" },
 };
 
 const stepClass =
@@ -109,7 +104,7 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
           </div>
           <p className="mt-3 text-sm font-bold text-[#666]">{reason}</p>
           <ul aria-label="내가 고른 답" className="mt-2 flex flex-wrap gap-1.5">
-            {[CHIPS.when[answers.when], CHIPS.similar[answers.similar], CHIPS.price[answers.price]].map((chip) => (
+            {answerLabels(answers).map((chip) => (
               <li key={chip} className="rounded-full bg-soft px-2.5 py-1 text-xs font-bold text-ink">
                 {chip}
               </li>
