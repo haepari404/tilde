@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { QUESTIONS, type Answers, type Item } from "@/lib/types";
+import { QUESTIONS, WHEN_TEXT, type Answers, type Item } from "@/lib/types";
 import { loadSaved } from "@/lib/saved";
 import { formatPrice } from "@/lib/format";
 import { guessKind } from "@/lib/kind";
@@ -99,7 +99,7 @@ export function TryFlow() {
                   answers[question.key] === option ? "border-ink bg-soft text-ink" : "border-line"
                 }`}
               >
-                {option}
+                {question.key === "when" ? WHEN_TEXT[option as Answers["when"]] : option}
               </button>
             ))}
           </div>

@@ -2,7 +2,7 @@ export const MALLS = ["무신사", "29CM", "지그재그", "에이블리", "기�
 export type Mall = (typeof MALLS)[number];
 
 export const QUESTIONS = [
-  { key: "when", title: "언제 쓸 것 같아요?", options: ["이번 주", "이번 시즌", "언젠가"] },
+  { key: "when", title: "지금 어떤 마음이에요?", options: ["이번 주", "이번 시즌", "언젠가"] },
   { key: "similar", title: "비슷한 거 이미 있어요?", options: ["없어요", "비슷한 게 있어요"] },
   { key: "price", title: "가격은 어때요?", options: ["괜찮아요", "세일 기다리는 중", "좀 비싸요"] },
 ] as const;
@@ -11,6 +11,13 @@ export type Answers = {
   when: (typeof QUESTIONS)[0]["options"][number];
   similar: (typeof QUESTIONS)[1]["options"][number];
   price: (typeof QUESTIONS)[2]["options"][number];
+};
+
+// 1번 질문의 답을 화면에 보여 줄 문구. 판정은 위의 원래 값(이번 주 등)으로 한다
+export const WHEN_TEXT: Record<Answers["when"], string> = {
+  "이번 주": "바로 쓸 데가 있어요",
+  "이번 시즌": "이번 시즌에 잘 쓸 것 같아요",
+  언젠가: "그냥 자꾸 눈에 밟혀요",
 };
 
 export type Item = { id: string; name: string; price: number; mall: Mall };
