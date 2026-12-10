@@ -10,11 +10,11 @@ const target = (price: number) => formatPrice(defaultTarget(price));
 
 // 위에서부터 처음 맞는 규칙을 적용한다 (PRD 6장). "안 사도 돼요"는 이유가 분명한 첫 규칙뿐, 애매하면 "기다려요"
 const RULES: Rule[] = [
-  { when: (a) => a.when === "언젠가" && a.similar === "비슷한 게 있어요", verdict: "안 사도 돼요", reason: (p) => `비슷한 게 있고 쓸 날도 없어서, ${formatPrice(p)}은 아껴도 돼요` },
+  { when: (a) => a.when === "언젠가" && a.similar === "비슷한 게 있어요", verdict: "안 사도 돼요", reason: () => "눈에 밟히는 마음은 잠깐일 수 있어요. 비슷한 게 이미 있으니 이번엔 안 사도 돼요" },
   { when: (a) => a.similar === "비슷한 게 있어요" && a.price === "좀 비싸요", verdict: "기다려요", reason: (p) => `비슷한 게 있어요. ${target(p)}까지 내려오면 사요` },
-  { when: (a) => a.when === "언젠가" && a.price === "좀 비싸요", verdict: "기다려요", reason: (p) => `쓸 날이 멀어요. ${target(p)}까지 내려오면 사요` },
+  { when: (a) => a.when === "언젠가" && a.price === "좀 비싸요", verdict: "기다려요", reason: (p) => `자꾸 눈에 밟히는 중. ${target(p)}까지 내려오면 사요` },
   { when: (a) => a.price === "세일 기다리는 중", verdict: "기다려요", reason: (p) => `${target(p)}까지 내려오면 사요` },
-  { when: (a) => a.when === "언젠가", verdict: "기다려요", reason: (p) => `쓸 날이 정해지면 ${formatPrice(p)}이 아깝지 않은지 다시 봐요` },
+  { when: (a) => a.when === "언젠가", verdict: "기다려요", reason: (p) => `계속 눈에 밟히면 진짜 갖고 싶은 거예요. ${target(p)}까지 내려오면 사요` },
   { when: (a) => a.price === "좀 비싸요", verdict: "기다려요", reason: (p) => `${formatPrice(p)}이 마음에 걸려요. ${target(p)}까지 지켜봐요` },
   { when: (a) => a.similar === "비슷한 게 있어요", verdict: "기다려요", reason: () => "가진 걸로 충분한지 먼저 써보고, 그래도 필요하면 사요" },
 ];
