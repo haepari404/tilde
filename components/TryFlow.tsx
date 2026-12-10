@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { QUESTIONS, WHEN_TEXT, type Answers, type Item } from "@/lib/types";
 import { loadSaved } from "@/lib/saved";
 import { formatPrice } from "@/lib/format";
+import { goHome } from "@/lib/nav";
 import { guessKind } from "@/lib/kind";
 import { Silhouette } from "./HeroCollage";
 import { ItemForm } from "./ItemForm";
@@ -51,7 +52,11 @@ export function TryFlow() {
   return (
     <>
       <header className="flex items-center gap-1 px-3 pb-1 pt-[calc(env(safe-area-inset-top)+0.25rem)]">
-        <button type="button" aria-label="뒤로 가기" onClick={() => (step >= 1 && step < RESULT ? go(step - 1) : router.back())} className="h-11 w-11 text-2xl">
+        <button type="button" aria-label="뒤로 가기" onClick={() => {
+            if (step === RESULT) goHome(router);
+            else if (step >= 1) go(step - 1);
+            else router.back();
+          }} className="h-11 w-11 text-2xl">
           ‹
         </button>
         <Logo />

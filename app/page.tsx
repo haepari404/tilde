@@ -1,5 +1,5 @@
 import type { Viewport } from "next";
-import Link from "next/link";
+import { FromHomeLink } from "@/components/FromHomeLink";
 import { SampleCard } from "@/components/SampleCard";
 import { Toast } from "@/components/Toast";
 import { SavedList } from "@/components/SavedList";
@@ -36,9 +36,9 @@ export default function Home() {
         <SampleCard />
       </div>
       <BottomBar>
-        <Link href="/try" className={primaryClass}>
+        <FromHomeLink href="/try" className={primaryClass}>
           살까 말까 묻기
-        </Link>
+        </FromHomeLink>
       </BottomBar>
     </>
   );

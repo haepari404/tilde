@@ -13,6 +13,7 @@ import { loadSaved, removeSaved, saveItem } from "@/lib/saved";
 import { BuyLink } from "./BuyLink";
 import { CREAM, INK, Piece, RoughFilter, Silhouette, SPARKLE } from "./HeroCollage";
 import { mallLabel } from "@/lib/search";
+import { goHome } from "@/lib/nav";
 import { queueToast } from "@/lib/toast";
 import { BottomBar, primaryClass } from "./ui";
 
@@ -91,9 +92,9 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
     const ok = saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "wait", targetPrice: target });
     setSaved(ok ? "yes" : "failed");
     if (!ok) return;
-    // push가 아니라 replace: 입력·질문·결과 화면이 방문 기록에 남지 않게 한다
+    // 토스트는 홈에 도착한 뒤에 뜬다. 입력·질문·결과 화면은 방문 기록에 남지 않는다
     queueToast("다시 볼 상품에 담았어요");
-    router.replace("/");
+    goHome(router);
   }
 
   return (
@@ -185,7 +186,7 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
               하나 더 해보기
             </button>
             {verdict === "지금 사요" && (
-              <button type="button" onClick={() => router.replace("/")} className="py-3 text-sm text-sub underline">
+              <button type="button" onClick={() => goHome(router)} className="py-3 text-sm text-sub underline">
                 홈으로
               </button>
             )}

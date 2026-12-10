@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { trackSavedItemAction, trackSavedListOpen, type SavedAction } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
@@ -8,8 +7,10 @@ import { guessKind } from "@/lib/kind";
 import { loadSaved, removeSaved } from "@/lib/saved";
 import { mallLabel } from "@/lib/search";
 import type { SavedItem } from "@/lib/types";
+import { clearFromHome } from "@/lib/nav";
 import { isReturnVisit } from "@/lib/visit";
 import { BuyLink } from "./BuyLink";
+import { FromHomeLink } from "./FromHomeLink";
 import { Silhouette } from "./HeroCollage";
 
 const VISIBLE = 3;
@@ -24,6 +25,7 @@ export function SavedList() {
   // 홈을 열 때마다 방문을 기록하고, 저장된 상품을 읽는다
   useEffect(() => {
     isReturnVisit();
+    clearFromHome(); // 홈에 도착했으니 "홈에서 왔다" 표시를 지운다
     setItems(loadSaved());
   }, []);
 
@@ -94,13 +96,13 @@ export function SavedList() {
                       className="flex h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white"
                     />
                   ) : (
-                    <Link
+                    <FromHomeLink
                       href={`/try?id=${item.id}`}
                       onClick={() => act("rejudge", item)}
                       className="flex h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white"
                     >
                       다시 판단하기
-                    </Link>
+                    </FromHomeLink>
                   )}
                   <button
                     type="button"
