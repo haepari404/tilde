@@ -1,5 +1,5 @@
 import mixpanel from "mixpanel-browser";
-import { answerCode, priceRange, shopCode, sourceFrom, verdictCode } from "./tracking";
+import { answerCode, priceRange, recordingOffFrom, shopCode, sourceFrom, verdictCode } from "./tracking";
 import type { Answers, Mall, SavedVerdict } from "./types";
 import type { Verdict } from "./verdict";
 
@@ -23,8 +23,19 @@ export function captureSource(): "ut" | "general" {
 // 상품명·상품 URL·자유 입력은 보내지 않는다. 같은 브라우저는 믹스패널의 익명 id(localStorage)로 이어진다
 type Common = { isSample: boolean; decisionId?: string };
 
-function track(event: string, common: Common, properties: Record<string, unknown> = {}) {
-  if (!token) return;
+const ME_KEY = "dasibom.me";
+
+/** 이 브라우저의 기록이 꺼져 있는지 (?me=1 로 끔, ?me=0 으로 켬) */
+export function isRecordingOff(): boolean {
+  try {
+    return recordingOffFrom(window.location.search, localStorage.getItem(ME_KEY));
+  } catch {
+    return false;
+  }
+}
+
+function init() {
+  if (!token) return false;
   if (!ready) {
     mixpanel.init(token, {
       persistence: "localStorage", // 익명 사용자 id를 브라우저에 유지한다 (reset·identify는 쓰지 않는다)
@@ -34,6 +45,28 @@ function track(event: string, common: Common, properties: Record<string, unknown
     });
     ready = true;
   }
+  return true;
+}
+
+/** ?me=1 이면 이 브라우저를 기록에서 빼고(localStorage 표시 + opt out), ?me=0 이면 되돌린다. 기록이 꺼져 있으면 true */
+export function applyRecordingSwitch(): boolean {
+  try {
+    const me = new URLSearchParams(window.location.search).get("me");
+    if (me === "1") localStorage.setItem(ME_KEY, "1");
+    else if (me === "0") localStorage.removeItem(ME_KEY);
+    const off = localStorage.getItem(ME_KEY) === "1";
+    if (init()) {
+      if (off) mixpanel.opt_out_tracking();
+      else if (me === "0") mixpanel.clear_opt_in_out_tracking(); // opt_in_tracking은 $opt_in 이벤트를 따로 보내서 쓰지 않는다
+    }
+    return off;
+  } catch {
+    return false;
+  }
+}
+
+function track(event: string, common: Common, properties: Record<string, unknown> = {}) {
+  if (isRecordingOff() || !init()) return;
   mixpanel.track(event, {
     ...properties,
     src: captureSource(),

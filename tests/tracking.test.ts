@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerCode, priceRange, shopCode, sourceFrom, verdictCode } from "../lib/tracking.ts";
+import { answerCode, priceRange, recordingOffFrom, shopCode, sourceFrom, verdictCode } from "../lib/tracking.ts";
 
 test("쇼핑몰은 정해진 식별값, 가격은 구간으로만", () => {
   assert.deepEqual((["무신사", "29CM", "지그재그", "에이블리", "기타"] as const).map(shopCode), ["musinsa", "29cm", "zigzag", "ably", "etc"]);
@@ -22,4 +22,12 @@ test("src: ?src=ut 이후에는 같은 탭에서 계속 ut", () => {
   assert.equal(sourceFrom("", "ut"), "ut"); // 앱 안에서 이동하거나 새로고침해서 주소에 src가 없어도
   assert.equal(sourceFrom("?src=other", null), "general");
   assert.equal(sourceFrom("?step=2", "general"), "general");
+});
+
+test("기록 끄기: ?me=1 켬, ?me=0 해제, 없으면 저장된 값", () => {
+  assert.equal(recordingOffFrom("?me=1", null), true);
+  assert.equal(recordingOffFrom("?me=0", "1"), false);
+  assert.equal(recordingOffFrom("", "1"), true);
+  assert.equal(recordingOffFrom("?step=2", null), false);
+  assert.equal(recordingOffFrom("?me=x", null), false);
 });

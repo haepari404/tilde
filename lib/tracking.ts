@@ -31,3 +31,11 @@ export function sourceFrom(search: string, stored: string | null) {
   if (new URLSearchParams(search).get("src") === "ut") return "ut";
   return stored === "ut" ? "ut" : "general";
 }
+
+/** 내 기기에서 기록을 끄는 표시. ?me=1 이면 켬, ?me=0 이면 해제, 없으면 저장된 값을 따른다 */
+export function recordingOffFrom(search: string, stored: string | null) {
+  const me = new URLSearchParams(search).get("me");
+  if (me === "1") return true;
+  if (me === "0") return false;
+  return stored === "1";
+}

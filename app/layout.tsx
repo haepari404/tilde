@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { RecordingOffNotice } from "@/components/RecordingOffNotice";
 import { SourceCapture } from "@/components/SourceCapture";
 import "./globals.css";
 
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <body className="font-sans antialiased">
         <SourceCapture />
+        <RecordingOffNotice />
         <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col bg-white">{children}</main>
       </body>
     </html>

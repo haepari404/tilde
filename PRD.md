@@ -120,6 +120,7 @@
 - 기존 `result_view`, `purchase_link_click`, `saved_list_open`은 위 이벤트로 대체했다.
 - **다시 판단하기**(홈 목록): 입력 단계가 없어 `product_submitted`는 없고, 질문 시작 때 새 `decision_id`를 만든다.
 - **개인정보**: 상품명, 상품 URL, 자유 입력값은 보내지 않는다. 쇼핑몰은 식별값, 가격은 구간으로만. 자동 수집 속성(`$current_url` 등)에는 `/`, `/try?step=N`, `?src=ut`만 들어가며 상품 정보가 없다. 자동 수집(`autocapture`), 페이지뷰 자동 전송, 세션 리플레이는 쓰지 않는다.
+- **내 기기 기록 끄기**: 주소에 `?me=1`로 들어오면 `localStorage`(`dasibom.me`)에 표시하고 Mixpanel `opt_out_tracking()`을 호출해 이 브라우저의 이벤트를 보내지 않는다. 화면 맨 아래에 작게 "기록 꺼짐"이 보인다. `?me=0`으로 들어오면 표시와 opt out을 해제한다(`$opt_in` 이벤트가 따로 가지 않게 `clear_opt_in_out_tracking()` 사용).
 - **사용자 식별**: 믹스패널의 익명 id를 브라우저 `localStorage`에 유지한다(`reset`·`identify` 안 씀). 같은 브라우저의 재방문과 12/22 재배포 뒤 재이용을 같은 id로 본다(도메인과 토큰이 같을 때).
 - **메인 지표**: 홈 예시 카드를 본 사람(`decision_viewed`, `is_sample=true`) 중 내 결과(`decision_viewed`, `is_sample=false`)까지 본 사람의 비율. 결론별 분포는 `verdict`로 본다.
 - **보조 지표**: `verdict=buy` 결과를 본 사람 중 `result_action_clicked`(`action=shop`)를 한 사람의 비율. `verdict=skip`의 클릭은 따로 본다.
