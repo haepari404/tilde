@@ -1,0 +1,33 @@
+// 측정 이벤트에 보내는 값을 만든다. 상품명·URL·자유 입력은 여기를 거치지 않는다
+import type { Answers, Mall } from "./types.ts";
+import type { Verdict } from "./verdict.ts";
+
+/** 쇼핑몰은 정해진 식별값으로만 보낸다 */
+const SHOP: Record<Mall, string> = { 무신사: "musinsa", "29CM": "29cm", 지그재그: "zigzag", 에이블리: "ably", 기타: "etc" };
+export const shopCode = (mall: Mall) => SHOP[mall];
+
+/** 가격은 구간으로만 보낸다 (원) */
+export function priceRange(price: number) {
+  if (price < 20_000) return "under_20k";
+  if (price < 50_000) return "20k_50k";
+  if (price < 100_000) return "50k_100k";
+  if (price < 200_000) return "100k_200k";
+  return "over_200k";
+}
+
+/** 질문 답은 화면 문구가 바뀌어도 집계가 깨지지 않게 영문 값으로 보낸다 */
+const ANSWER: { [K in keyof Answers]: Record<Answers[K], string> } = {
+  when: { "이번 주": "now", "이번 시즌": "season", 언젠가: "someday" },
+  similar: { 없어요: "none", "비슷한 게 있어요": "has_similar" },
+  price: { 괜찮아요: "ok", "세일 기다리는 중": "wait_sale", "좀 비싸요": "pricey" },
+};
+export const answerCode = <K extends keyof Answers>(key: K, answer: Answers[K]) => ANSWER[key][answer];
+
+export const verdictCode = (verdict: Verdict) =>
+  ({ "지금 사요": "buy", 기다려요: "wait", "안 사도 돼요": "skip" })[verdict];
+
+/** 접속 경로 구분. ?src=ut 로 들어오면 이후 같은 탭에서는 계속 ut, 그 밖에는 general */
+export function sourceFrom(search: string, stored: string | null) {
+  if (new URLSearchParams(search).get("src") === "ut") return "ut";
+  return stored === "ut" ? "ut" : "general";
+}

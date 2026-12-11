@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { answerCode, priceRange, shopCode, sourceFrom, verdictCode } from "../lib/tracking.ts";
+
+test("쇼핑몰은 정해진 식별값, 가격은 구간으로만", () => {
+  assert.deepEqual((["무신사", "29CM", "지그재그", "에이블리", "기타"] as const).map(shopCode), ["musinsa", "29cm", "zigzag", "ably", "etc"]);
+  assert.deepEqual([19_999, 20_000, 49_999, 50_000, 99_999, 100_000, 199_999, 200_000].map(priceRange), [
+    "under_20k", "20k_50k", "20k_50k", "50k_100k", "50k_100k", "100k_200k", "100k_200k", "over_200k",
+  ]);
+});
+
+test("질문 답과 결론은 영문 값으로", () => {
+  assert.equal(answerCode("when", "언젠가"), "someday");
+  assert.equal(answerCode("similar", "비슷한 게 있어요"), "has_similar");
+  assert.equal(answerCode("price", "세일 기다리는 중"), "wait_sale");
+  assert.deepEqual((["지금 사요", "기다려요", "안 사도 돼요"] as const).map(verdictCode), ["buy", "wait", "skip"]);
+});
+
+test("src: ?src=ut 이후에는 같은 탭에서 계속 ut", () => {
+  assert.equal(sourceFrom("", null), "general");
+  assert.equal(sourceFrom("?src=ut", null), "ut");
+  assert.equal(sourceFrom("", "ut"), "ut"); // 앱 안에서 이동하거나 새로고침해서 주소에 src가 없어도
+  assert.equal(sourceFrom("?src=other", null), "general");
+  assert.equal(sourceFrom("?step=2", "general"), "general");
+});

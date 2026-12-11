@@ -19,26 +19,32 @@ test("18가지 답 조합의 결론", () => {
   for (const w of when.options) {
     for (const s of similar.options) {
       const got = price.options
-        .map((p) => CODE[judge({ when: w, similar: s, price: p } as Answers, 59000).verdict])
+        .map((p) => CODE[judge({ when: w, similar: s, price: p } as Answers).verdict])
         .join("");
       assert.equal(got, TABLE[`${w}/${s}`], `${w}/${s}`);
     }
   }
 });
 
-test("이유 문구의 목표가는 넘겨준 현재 목표가를 따른다", () => {
-  const a = (when: string, similar: string, price: string) => ({ when, similar, price }) as Answers;
-  assert.equal(judge(a("이번 시즌", "없어요", "세일 기다리는 중"), 128000, 90000).reason, "90,000원까지 내려오면 사요");
-  assert.equal(judge(a("이번 시즌", "없어요", "좀 비싸요"), 128000, 115000).reason, "128,000원이 마음에 걸려요. 115,000원까지 지켜봐요");
-  assert.equal(judge(a("이번 시즌", "없어요", "세일 기다리는 중"), 128000).reason, "109,000원까지 내려오면 사요");
+test("18가지 조합 모두 이유 문장이 있고, 길이·표현 기준을 지킨다", () => {
+  const [when, similar, price] = QUESTIONS;
+  let count = 0;
+  for (const w of when.options) for (const s2 of similar.options) for (const p of price.options) {
+    const { verdict, reason } = judge({ when: w, similar: s2, price: p } as Answers);
+    const label = `${w}/${s2}/${p}`;
+    assert.ok(reason, `문장 없음: ${label}`);
+    // 안 사도 돼요는 뒤에 "{쇼핑몰} 찜에서 지워도 괜찮아요"가 붙어서 조금 짧게 쓴다
+    const [min, max] = verdict === "안 사도 돼요" ? [20, 40] : [25, 40];
+    assert.ok(reason.length >= min && reason.length <= max, `${label}: ${reason.length}자 "${reason}"`);
+    assert.ok(!/\d|원|후회|만족/.test(reason), `가격·단정 표현 금지: ${label}`);
+    count++;
+  }
+  assert.equal(count, 18);
 });
 
-test("이유 문구에 입력한 가격과 목표가가 들어간다", () => {
+test("문장 예시: 지금 사요 / 기다려요 / 안 사도 돼요", () => {
   const a = (when: string, similar: string, price: string) => ({ when, similar, price }) as Answers;
-  assert.equal(judge(a("이번 주", "없어요", "괜찮아요"), 59000).reason, "이번 주에 쓸 데가 있고 겹치는 것도 없어서, 59,000원이 아깝지 않아요");
-  assert.equal(judge(a("이번 시즌", "없어요", "괜찮아요"), 59000).reason, "이번 시즌에 쓸 데가 있고 겹치는 것도 없어서, 59,000원이 아깝지 않아요");
-  assert.equal(judge(a("이번 시즌", "없어요", "세일 기다리는 중"), 59000).reason, "50,000원까지 내려오면 사요");
-  assert.equal(judge(a("언젠가", "비슷한 게 있어요", "괜찮아요"), 59000).reason, "눈에 밟히는 마음은 잠깐일 수 있어요. 비슷한 게 이미 있으니 59,000원은 아껴도 돼요");
-  assert.equal(judge(a("언젠가", "없어요", "좀 비싸요"), 59000).reason, "자꾸 눈에 밟히는 중이에요. 50,000원까지 내려오면 사요");
-  assert.equal(judge(a("언젠가", "없어요", "괜찮아요"), 59000).reason, "계속 눈에 밟히면 진짜 갖고 싶은 거예요. 50,000원까지 내려오면 사요");
+  assert.equal(judge(a("이번 주", "없어요", "괜찮아요")).reason, "바로 쓸 데가 있고 겹치는 것도 없어요. 지금 사도 괜찮아요");
+  assert.equal(judge(a("언젠가", "없어요", "괜찮아요")).reason, "자꾸 눈에 밟히지만 급하진 않아요. 조금 더 지켜봐요");
+  assert.equal(judge(a("언젠가", "비슷한 게 있어요", "세일 기다리는 중")).reason, "비슷한 게 이미 있으니 이번엔 안 사도 돼요");
 });

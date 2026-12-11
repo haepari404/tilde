@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { QUESTIONS, WHEN_TEXT, type Answers, type Item } from "@/lib/types";
 import { loadSaved } from "@/lib/saved";
+import { trackProductSubmitted, trackQuestionAnswered } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
+import { priceRange, shopCode } from "@/lib/tracking";
 import { goHome } from "@/lib/nav";
 import { guessKind } from "@/lib/kind";
 import { Silhouette } from "./HeroCollage";
@@ -22,6 +24,22 @@ export function TryFlow() {
   const waitingId = params.get("id");
   const [item, setItem] = useState<Item | null>(null);
   const [answers, setAnswers] = useState<Partial<Answers>>({});
+  // 상품을 입력할 때 새로 만드는 구매 판단 식별값. 이 판단 흐름의 이벤트에 공통으로 붙는다 (상품 정보와 무관한 임의 값)
+  const [decisionId, setDecisionId] = useState<string | null>(null);
+  const submittedAs = useRef("");
+
+  function submitItem(next: Item) {
+    setItem(next);
+    // 뒤로 갔다가 같은 상품을 다시 제출하면 같은 판단. 쇼핑몰이나 가격 구간이 바뀌면 새 판단으로 본다
+    const signature = `${shopCode(next.mall)}|${priceRange(next.price)}`;
+    if (!decisionId || signature !== submittedAs.current) {
+      const id = crypto.randomUUID();
+      submittedAs.current = signature;
+      setDecisionId(id);
+      trackProductSubmitted(id, next.mall, next.price);
+    }
+    go(1);
+  }
 
   // 단계를 바꿀 때 방문 기록을 쌓지 않는다(replace). 입력·질문·결과 화면이 기록에 남지 않는다
   const go = (step: number) => window.history.replaceState(null, "", `/try?step=${step}`);
@@ -30,7 +48,10 @@ export function TryFlow() {
   useEffect(() => {
     if (!waitingId) return;
     const found = loadSaved().find((w) => w.id === waitingId);
-    if (found) setItem({ id: found.id, name: found.name, price: found.price, mall: found.mall });
+    if (found) {
+      setItem({ id: found.id, name: found.name, price: found.price, mall: found.mall });
+      setDecisionId(crypto.randomUUID()); // 다시 판단하기도 새 판단 흐름 (입력 단계가 없어 product_submitted는 보내지 않는다)
+    }
     window.history.replaceState(null, "", found ? "/try?step=1" : "/try");
   }, [waitingId]);
 
@@ -42,6 +63,8 @@ export function TryFlow() {
   function restart() {
     setItem(null);
     setAnswers({});
+    setDecisionId(null);
+    submittedAs.current = "";
     window.history.replaceState(null, "", "/try");
   }
 
@@ -66,10 +89,7 @@ export function TryFlow() {
         <ItemForm
           key={item?.id ?? "new"}
           initial={item}
-          onSubmit={(next) => {
-            setItem(next);
-            go(1);
-          }}
+          onSubmit={submitItem}
         />
       )}
 
@@ -98,6 +118,7 @@ export function TryFlow() {
                 aria-pressed={answers[question.key] === option}
                 onClick={() => {
                   setAnswers((a) => ({ ...a, [question.key]: option }));
+                  if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3, question.key, option as never);
                   go(step + 1);
                 }}
                 className={`h-16 w-full rounded-2xl border text-base font-bold ${
@@ -111,8 +132,8 @@ export function TryFlow() {
         </div>
       )}
 
-      {step === RESULT && item && complete && (
-        <ResultView item={item} answers={answers as Answers} onRestart={restart} />
+      {step === RESULT && item && complete && decisionId && (
+        <ResultView item={item} answers={answers as Answers} decisionId={decisionId} onRestart={restart} />
       )}
     </>
   );

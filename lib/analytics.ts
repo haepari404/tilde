@@ -1,37 +1,105 @@
 import mixpanel from "mixpanel-browser";
-import type { Mall, SavedVerdict } from "./types";
-import { verdictKey, type Verdict } from "./verdict";
+import { answerCode, priceRange, shopCode, sourceFrom, verdictCode } from "./tracking";
+import type { Answers, Mall, SavedVerdict } from "./types";
+import type { Verdict } from "./verdict";
 
 const token = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
+const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
+const SRC_KEY = "dasibom.src";
 let ready = false;
 
-// 상품명은 보내지 않는다
-function track(event: string, properties: Record<string, unknown>) {
-  if (!token) return;
-  if (!ready) {
-    mixpanel.init(token, { persistence: "localStorage", autocapture: false, track_pageview: false });
-    ready = true;
+/** 접속 경로(?src=ut)를 이 탭의 세션 동안 기억한다. 앱 어느 화면에서 열어도 맨 먼저 부른다 */
+export function captureSource(): "ut" | "general" {
+  try {
+    const src = sourceFrom(window.location.search, sessionStorage.getItem(SRC_KEY));
+    if (src === "ut") sessionStorage.setItem(SRC_KEY, "ut");
+    return src;
+  } catch {
+    return "general";
   }
-  mixpanel.track(event, properties);
 }
 
-type Own = { verdict: Verdict; mall: Mall; price: number };
+// 이벤트마다 붙는 공통 속성: src, is_sample, app_version (+ 판단 흐름이면 decision_id)
+// 상품명·상품 URL·자유 입력은 보내지 않는다. 같은 브라우저는 믹스패널의 익명 id(localStorage)로 이어진다
+type Common = { isSample: boolean; decisionId?: string };
 
-export const trackSavedListOpen = (itemCount: number, isReturnVisit: boolean) =>
-  track("saved_list_open", { item_count: itemCount, is_return_visit: isReturnVisit });
-
-export type SavedAction = "view_shop" | "rejudge" | "dismiss" | "expand";
-// "expand"는 상품 하나에 대한 행동이 아니라서 verdict가 없다
-export const trackSavedItemAction = (action: SavedAction, isReturnVisit: boolean, verdict?: SavedVerdict) =>
-  track("saved_item_action", { action, is_return_visit: isReturnVisit, ...(verdict && { verdict }) });
-
-export const trackSampleView = () => track("result_view", { is_sample: true });
-export const trackResultView = ({ verdict, mall, price }: Own) =>
-  track("result_view", { is_sample: false, verdict: verdictKey(verdict), mall, price });
-export const trackPurchaseClick = (isSample: boolean, mall: Mall, price: number, verdict?: Verdict) =>
-  track("purchase_link_click", {
-    is_sample: isSample,
-    mall,
-    price,
-    ...(verdict && { verdict: verdictKey(verdict) }),
+function track(event: string, common: Common, properties: Record<string, unknown> = {}) {
+  if (!token) return;
+  if (!ready) {
+    mixpanel.init(token, {
+      persistence: "localStorage", // 익명 사용자 id를 브라우저에 유지한다 (reset·identify는 쓰지 않는다)
+      autocapture: false,
+      track_pageview: false,
+      record_sessions_percent: 0, // 세션 리플레이 사용 안 함
+    });
+    ready = true;
+  }
+  mixpanel.track(event, {
+    ...properties,
+    src: captureSource(),
+    is_sample: common.isSample,
+    app_version: APP_VERSION,
+    ...(common.decisionId && { decision_id: common.decisionId }),
   });
+}
+
+// 의도하지 않은 중복(리렌더링, 새로고침 뒤 복귀, 결과 재진입)을 막는다
+const sent = new Set<string>();
+const once = (key: string) => (sent.has(key) ? false : (sent.add(key), true));
+const lastClick = new Map<string, number>();
+const notDoubleTap = (key: string, ms = 1000) => {
+  const now = Date.now();
+  if (now - (lastClick.get(key) ?? 0) < ms) return false;
+  lastClick.set(key, now);
+  return true;
+};
+
+const real = (decisionId: string): Common => ({ isSample: false, decisionId });
+
+/** 상품 입력을 마침. 이 판단 흐름의 decision_id가 여기서 시작된다 */
+export const trackProductSubmitted = (decisionId: string, mall: Mall, price: number) =>
+  track("product_submitted", real(decisionId), { shop: shopCode(mall), price_range: priceRange(price) });
+
+/** 질문에 답함. 답을 바꾸면 같은 step의 이벤트가 또 온다 → 집계는 decision_id+step의 마지막 이벤트를 최종 답으로 본다 */
+export const trackQuestionAnswered = <K extends keyof Answers>(decisionId: string, step: 1 | 2 | 3, key: K, answer: Answers[K]) =>
+  track("question_answered", real(decisionId), { step, answer: answerCode(key, answer) });
+
+/** 결과를 봄(내 상품) 또는 홈 예시 카드를 봄(is_sample). 같은 판단·같은 답이면 한 번만 */
+export function trackDecisionViewed(verdict: Verdict, ctx: { decisionId: string; answers: Answers } | "sample") {
+  if (ctx === "sample") {
+    if (once("sample-view")) track("decision_viewed", { isSample: true }, { verdict: verdictCode(verdict) });
+    return;
+  }
+  if (once(`view|${ctx.decisionId}|${JSON.stringify(ctx.answers)}`)) {
+    track("decision_viewed", real(ctx.decisionId), { verdict: verdictCode(verdict) });
+  }
+}
+
+export type ResultAction = "shop" | "save" | "retry" | "home";
+export const trackResultAction = (action: ResultAction, verdict: Verdict, decisionId: string) => {
+  if (notDoubleTap(`action|${decisionId}|${action}`)) {
+    track("result_action_clicked", real(decisionId), { action, verdict: verdictCode(verdict) });
+  }
+};
+
+/** 홈의 "다시 볼 상품" 목록을 봄 (페이지를 한 번 열 때 한 번) */
+export const trackSavedListViewed = (count: number) => {
+  if (once("saved-list")) track("saved_list_viewed", { isSample: false }, { count });
+};
+
+/** 실제로 저장에 성공했을 때만 */
+export const trackDecisionSaved = (verdict: SavedVerdict, decisionId: string) => {
+  if (once(`saved|${decisionId}|${verdict}`)) track("decision_saved", real(decisionId), { verdict });
+};
+
+/** 도움이 됐나요 응답. UI는 아직 없음(출시 후 구현). 답을 바꿀 수 있으면 decision_id의 마지막 이벤트를 최종 답으로 본다 */
+export const trackHelpfulAnswered = (answer: "yes" | "unsure" | "no", verdict: Verdict, decisionId: string) =>
+  track("helpful_answered", real(decisionId), { answer, verdict: verdictCode(verdict) });
+
+// 홈 목록 안 버튼 (신규 사양에 없는 기존 이벤트라 그대로 두고 공통 속성만 붙인다)
+export type SavedAction = "view_shop" | "rejudge" | "dismiss" | "expand";
+export const trackSavedItemAction = (action: SavedAction, isReturnVisit: boolean, verdict?: SavedVerdict) => {
+  if (notDoubleTap(`saved-item|${action}`, 500)) {
+    track("saved_item_action", { isSample: false }, { action, is_return_visit: isReturnVisit, ...(verdict && { verdict }) });
+  }
+};

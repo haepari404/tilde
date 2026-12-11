@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SourceCapture } from "@/components/SourceCapture";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko">
       <body className="font-sans antialiased">
+        <SourceCapture />
         <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col bg-white">{children}</main>
       </body>
     </html>

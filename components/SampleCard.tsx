@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { trackSampleView } from "@/lib/analytics";
+import { trackDecisionViewed } from "@/lib/analytics";
 import { answerLabels } from "@/lib/chips";
 import { formatPrice } from "@/lib/format";
 import type { Answers } from "@/lib/types";
@@ -12,16 +12,12 @@ import { Silhouette } from "./HeroCollage";
 const SAMPLE = { name: "울 블렌드 크롭 가디건", mall: "무신사", price: 59000 };
 const ANSWERS: Answers = { when: "이번 주", similar: "없어요", price: "괜찮아요" };
 
-let viewed = false; // 페이지를 한 번 열 때 한 번만 측정
-
 export function SampleCard() {
-  useEffect(() => {
-    if (viewed) return;
-    viewed = true;
-    trackSampleView();
-  }, []);
+  const { verdict, reason } = judge(ANSWERS);
 
-  const { verdict, reason } = judge(ANSWERS, SAMPLE.price);
+  useEffect(() => {
+    trackDecisionViewed(verdict, "sample"); // 예시 카드를 봄 (is_sample=true, 페이지를 한 번 열 때 한 번)
+  }, [verdict]);
 
   return (
     <section className="px-5 pb-6 pt-1">

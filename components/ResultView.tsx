@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { trackResultView } from "@/lib/analytics";
+import { trackDecisionSaved, trackDecisionViewed, trackResultAction } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { guessKind, type Kind } from "@/lib/kind";
 import { answerLabels } from "@/lib/chips";
@@ -23,9 +23,6 @@ const STAMP: Record<Verdict, string> = {
   기다려요: "border-brand text-brand",
   "안 사도 돼요": "border-ink text-ink",
 };
-
-// 뒤로 갔다가 같은 결론을 다시 봐도 한 번만 측정
-const tracked = new Set<string>();
 
 function StampCard({ kind, verdict }: { kind: Kind; verdict: Verdict }) {
   return (
@@ -53,7 +50,7 @@ function StampCard({ kind, verdict }: { kind: Kind; verdict: Verdict }) {
   );
 }
 
-export function ResultView({ item, answers, onRestart }: { item: Item; answers: Answers; onRestart: () => void }) {
+export function ResultView({ item, answers, decisionId, onRestart }: { item: Item; answers: Answers; decisionId: string; onRestart: () => void }) {
   const router = useRouter();
   const kind = guessKind(item.name);
   const [percent, setPercent] = useState(() => {
@@ -62,8 +59,7 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
   });
   const target = discountTarget(item.price, percent);
   const savings = item.price - target;
-  // 이유 문장의 가격은 아래 목표가(−/+, 칩)와 항상 같다
-  const { verdict, reason } = judge(answers, item.price, target);
+  const { verdict, reason } = judge(answers);
   const [saved, setSaved] = useState<"no" | "yes" | "failed">("no");
   const [bought, setBought] = useState(false);
 
@@ -73,16 +69,17 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
     const current = loadSaved().find((s) => s.id === item.id);
     if (verdict === "지금 사요") {
       const same = current?.verdict === "buy" && JSON.stringify(current.answers) === JSON.stringify(answers);
-      setBought(same || saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "buy" }));
+      const savedNow = !same && saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "buy" });
+      setBought(same || savedNow);
+      if (savedNow) trackDecisionSaved("buy", decisionId); // 실제로 저장에 성공했을 때만
     } else if (verdict === "안 사도 돼요" || current?.verdict === "buy") {
       removeSaved(item.id);
     }
 
-    const key = JSON.stringify([item, answers]);
-    if (tracked.has(key)) return;
-    tracked.add(key);
-    trackResultView({ verdict, mall: item.mall, price: item.price });
-  }, [item, answers, verdict]);
+    trackDecisionViewed(verdict, { decisionId, answers }); // 같은 판단·같은 답이면 한 번만
+  }, [item, answers, verdict, decisionId]);
+
+  const act = (action: "shop" | "save" | "retry" | "home") => trackResultAction(action, verdict, decisionId);
 
   function slide(next: number) {
     setPercent(next);
@@ -93,6 +90,7 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
     const ok = saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "wait", targetPrice: target });
     setSaved(ok ? "yes" : "failed");
     if (!ok) return;
+    trackDecisionSaved("wait", decisionId);
     // 토스트는 홈에 도착한 뒤에 뜬다. 입력·질문·결과 화면은 방문 기록에 남지 않는다
     queueToast("다시 볼 상품에 담았어요");
     goHome(router);
@@ -149,24 +147,38 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
 
       <BottomBar>
         {verdict === "지금 사요" && (
-          <BuyLink name={item.name} mall={item.mall} price={item.price} verdict={verdict} className={primaryClass} />
+          <BuyLink name={item.name} mall={item.mall} onClick={() => act("shop")} className={primaryClass} />
         )}
         {verdict === "기다려요" && (
-          <button type="button" className={primaryClass} disabled={saved === "yes"} onClick={save}>
+          <button
+            type="button"
+            className={primaryClass}
+            disabled={saved === "yes"}
+            onClick={() => {
+              act("save");
+              save();
+            }}
+          >
             {saved === "yes" ? "저장했어요" : "목표가로 저장하기"}
           </button>
         )}
         {verdict === "안 사도 돼요" ? (
           <>
-            <button type="button" className={primaryClass} onClick={onRestart}>
+            <button
+              type="button"
+              className={primaryClass}
+              onClick={() => {
+                act("retry");
+                onRestart();
+              }}
+            >
               다른 상품 고민하기
             </button>
             <div className="text-center">
               <BuyLink
                 name={item.name}
                 mall={item.mall}
-                price={item.price}
-                verdict={verdict}
+                onClick={() => act("shop")}
                 label={`그래도 ${mallLabel(item.mall)}에서 보기`}
                 className="inline-block py-3 text-sm text-sub underline"
               />
@@ -174,11 +186,25 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
           </>
         ) : (
           <div className="flex justify-center gap-5">
-            <button type="button" onClick={onRestart} className="py-3 text-sm text-sub underline">
+            <button
+              type="button"
+              onClick={() => {
+                act("retry");
+                onRestart();
+              }}
+              className="py-3 text-sm text-sub underline"
+            >
               하나 더 해보기
             </button>
             {verdict === "지금 사요" && (
-              <button type="button" onClick={() => goHome(router)} className="py-3 text-sm text-sub underline">
+              <button
+                type="button"
+                onClick={() => {
+                  act("home");
+                  goHome(router);
+                }}
+                className="py-3 text-sm text-sub underline"
+              >
                 홈으로
               </button>
             )}

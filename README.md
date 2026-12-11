@@ -15,7 +15,7 @@ npm test        # 결론 규칙 18조합
 
 | 이름 | 용도 |
 |---|---|
-| `NEXT_PUBLIC_MIXPANEL_TOKEN` | `result_view`, `purchase_link_click`, `saved_list_open`, `saved_item_action` 측정 (`.env.local`에 입력) |
+| `NEXT_PUBLIC_MIXPANEL_TOKEN` | `product_submitted`, `question_answered`, `decision_viewed`, `result_action_clicked`, `saved_list_viewed`, `decision_saved`, `saved_item_action` 측정 (`.env.local`에 입력) |
 
 ## 폴더 구조
 
@@ -27,7 +27,8 @@ lib/verdict.ts        결론 규칙
 lib/saved.ts          다시 볼 상품 저장 (localStorage)
 lib/visit.ts          홈 방문 기록 (is_return_visit)
 lib/search.ts         쇼핑몰 검색 주소
-lib/analytics.ts      Mixpanel
+lib/analytics.ts      Mixpanel 이벤트 전송 (공통 속성, 중복 방지)
+lib/tracking.ts       이벤트 값 만들기 (쇼핑몰 식별값, 가격 구간, 답 코드, src)
 tests/                규칙 테스트
 ```
 

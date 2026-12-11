@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { trackSavedItemAction, trackSavedListOpen, type SavedAction } from "@/lib/analytics";
+import { trackSavedItemAction, trackSavedListViewed, type SavedAction } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { guessKind } from "@/lib/kind";
 import { loadSaved, removeSaved } from "@/lib/saved";
@@ -14,7 +14,6 @@ import { FromHomeLink } from "./FromHomeLink";
 import { Silhouette } from "./HeroCollage";
 
 const VISIBLE = 3;
-let openTracked = false; // 페이지를 한 번 열 때 한 번만 측정
 
 export function SavedList() {
   const [items, setItems] = useState<SavedItem[]>([]);
@@ -30,15 +29,13 @@ export function SavedList() {
   }, []);
 
   function trackOpen() {
-    if (openTracked || count === 0) return;
-    openTracked = true;
-    trackSavedListOpen(count, isReturnVisit());
+    if (count > 0) trackSavedListViewed(count); // 페이지를 한 번 열 때 한 번만 보낸다
   }
 
   // 목록이 화면에 절반 이상 보이면 측정
   useEffect(() => {
     const node = ref.current;
-    if (!node || count === 0 || openTracked) return;
+    if (!node || count === 0) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -90,8 +87,6 @@ export function SavedList() {
                     <BuyLink
                       name={item.name}
                       mall={item.mall}
-                      price={item.price}
-                      verdict="지금 사요"
                       onClick={() => act("view_shop", item)}
                       className="flex h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white"
                     />

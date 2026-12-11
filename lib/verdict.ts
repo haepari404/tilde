@@ -1,30 +1,50 @@
-import { formatPrice } from "./format.ts";
-import { defaultTarget } from "./target.ts";
 import type { Answers } from "./types.ts";
 
 export type Verdict = "지금 사요" | "기다려요" | "안 사도 돼요";
 type Result = { verdict: Verdict; reason: string };
-type Rule = { when: (a: Answers) => boolean; verdict: Verdict; reason: (price: number, targetPrice: number) => string };
 
 // 위에서부터 처음 맞는 규칙을 적용한다 (PRD 6장). "안 사도 돼요"는 이유가 분명한 첫 규칙뿐, 애매하면 "기다려요"
-const RULES: Rule[] = [
-  { when: (a) => a.when === "언젠가" && a.similar === "비슷한 게 있어요", verdict: "안 사도 돼요", reason: (p) => `눈에 밟히는 마음은 잠깐일 수 있어요. 비슷한 게 이미 있으니 ${formatPrice(p)}은 아껴도 돼요` },
-  { when: (a) => a.similar === "비슷한 게 있어요" && a.price === "좀 비싸요", verdict: "기다려요", reason: (_, t) => `비슷한 게 있어요. ${formatPrice(t)}까지 내려오면 사요` },
-  { when: (a) => a.when === "언젠가" && a.price === "좀 비싸요", verdict: "기다려요", reason: (_, t) => `자꾸 눈에 밟히는 중이에요. ${formatPrice(t)}까지 내려오면 사요` },
-  { when: (a) => a.price === "세일 기다리는 중", verdict: "기다려요", reason: (_, t) => `${formatPrice(t)}까지 내려오면 사요` },
-  { when: (a) => a.when === "언젠가", verdict: "기다려요", reason: (_, t) => `계속 눈에 밟히면 진짜 갖고 싶은 거예요. ${formatPrice(t)}까지 내려오면 사요` },
-  { when: (a) => a.price === "좀 비싸요", verdict: "기다려요", reason: (p, t) => `${formatPrice(p)}이 마음에 걸려요. ${formatPrice(t)}까지 지켜봐요` },
-  { when: (a) => a.similar === "비슷한 게 있어요", verdict: "기다려요", reason: () => "가진 걸로 충분한지 먼저 써보고, 그래도 필요하면 사요" },
+const RULES: { when: (a: Answers) => boolean; verdict: Verdict }[] = [
+  { when: (a) => a.when === "언젠가" && a.similar === "비슷한 게 있어요", verdict: "안 사도 돼요" },
+  { when: (a) => a.similar === "비슷한 게 있어요" && a.price === "좀 비싸요", verdict: "기다려요" },
+  { when: (a) => a.when === "언젠가" && a.price === "좀 비싸요", verdict: "기다려요" },
+  { when: (a) => a.price === "세일 기다리는 중", verdict: "기다려요" },
+  { when: (a) => a.when === "언젠가", verdict: "기다려요" },
+  { when: (a) => a.price === "좀 비싸요", verdict: "기다려요" },
+  { when: (a) => a.similar === "비슷한 게 있어요", verdict: "기다려요" },
 ];
+
+type Row = [Answers["when"], Answers["similar"], Answers["price"], string];
+
+// 답 18가지 조합별 이유 문장 (PRD 6장). 결과를 정한 핵심 이유만 짧게. 가격·목표가는 화면의 다른 영역이 보여 주므로 넣지 않는다
+const REASON_ROWS: Row[] = [
+  ["이번 주", "없어요", "괜찮아요", "바로 쓸 데가 있고 겹치는 것도 없어요. 지금 사도 괜찮아요"],
+  ["이번 주", "없어요", "세일 기다리는 중", "바로 쓸 데는 있지만 세일을 기다리는 중이라, 조금 더 지켜봐요"],
+  ["이번 주", "없어요", "좀 비싸요", "바로 쓸 데는 있지만 가격이 부담되니, 조금 더 지켜봐요"],
+  ["이번 주", "비슷한 게 있어요", "괜찮아요", "쓸 데는 있지만 비슷한 게 이미 있어요. 먼저 가진 걸 써보고 정해요"],
+  ["이번 주", "비슷한 게 있어요", "세일 기다리는 중", "비슷한 게 있고 세일도 기다리는 중이라, 조금 더 지켜봐요"],
+  ["이번 주", "비슷한 게 있어요", "좀 비싸요", "비슷한 게 있는데 가격도 부담되니, 조금 더 지켜봐요"],
+  ["이번 시즌", "없어요", "괜찮아요", "이번 시즌에 쓸 것 같고 겹치는 것도 없어요. 지금 사도 괜찮아요"],
+  ["이번 시즌", "없어요", "세일 기다리는 중", "이번 시즌에 쓸 거라 급하진 않아요. 세일을 기다려 봐요"],
+  ["이번 시즌", "없어요", "좀 비싸요", "이번 시즌에 쓸 것 같지만 가격이 부담돼요. 조금 더 지켜봐요"],
+  ["이번 시즌", "비슷한 게 있어요", "괜찮아요", "비슷한 게 이미 있어요. 먼저 가진 걸 써보고 정해요"],
+  ["이번 시즌", "비슷한 게 있어요", "세일 기다리는 중", "비슷한 게 있고 세일도 기다리는 중이라, 조금 더 지켜봐요"],
+  ["이번 시즌", "비슷한 게 있어요", "좀 비싸요", "비슷한 게 있는데 가격도 부담되니, 조금 더 지켜봐요"],
+  ["언젠가", "없어요", "괜찮아요", "자꾸 눈에 밟히지만 급하진 않아요. 조금 더 지켜봐요"],
+  ["언젠가", "없어요", "세일 기다리는 중", "급하진 않고 세일도 기다리는 중이라, 조금 더 지켜봐요"],
+  ["언젠가", "없어요", "좀 비싸요", "자꾸 눈에 밟히지만 가격이 부담되니, 조금 더 지켜봐요"],
+  ["언젠가", "비슷한 게 있어요", "괜찮아요", "비슷한 게 이미 있으니 이번엔 안 사도 돼요"],
+  ["언젠가", "비슷한 게 있어요", "세일 기다리는 중", "비슷한 게 이미 있으니 이번엔 안 사도 돼요"],
+  ["언젠가", "비슷한 게 있어요", "좀 비싸요", "비슷한 게 있고 가격도 부담되니 안 사도 돼요"],
+];
+
+export const REASONS = new Map(REASON_ROWS.map(([w, s, p, text]) => [`${w}|${s}|${p}`, text]));
 
 /** 측정 이벤트에 보내는 값 */
 export const verdictKey = (verdict: Verdict) =>
   ({ "지금 사요": "buy", 기다려요: "wait", "안 사도 돼요": "skip" })[verdict];
 
-/** targetPrice는 목표가 화면의 현재 값. 없으면 기본 목표가 */
-export function judge(answers: Answers, price: number, targetPrice = defaultTarget(price)): Result {
-  const rule = RULES.find((r) => r.when(answers));
-  return rule
-    ? { verdict: rule.verdict, reason: rule.reason(price, targetPrice) }
-    : { verdict: "지금 사요", reason: `${answers.when === "이번 주" ? "이번 주" : "이번 시즌"}에 쓸 데가 있고 겹치는 것도 없어서, ${formatPrice(price)}이 아깝지 않아요` };
+export function judge(answers: Answers): Result {
+  const verdict = RULES.find((r) => r.when(answers))?.verdict ?? "지금 사요";
+  return { verdict, reason: REASONS.get(`${answers.when}|${answers.similar}|${answers.price}`) ?? "" };
 }
