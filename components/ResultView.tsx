@@ -6,7 +6,7 @@ import { trackResultView } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { guessKind, type Kind } from "@/lib/kind";
 import { answerLabels } from "@/lib/chips";
-import { DEFAULT_PERCENT, discountTarget, MAX_PERCENT, MIN_PERCENT, nearestPercent, PERCENT_STEP } from "@/lib/target";
+import { DEFAULT_PERCENT, discountTarget, nearestPercent } from "@/lib/target";
 import type { Answers, Item } from "@/lib/types";
 import { judge, type Verdict } from "@/lib/verdict";
 import { loadSaved, removeSaved, saveItem } from "@/lib/saved";
@@ -15,6 +15,7 @@ import { CREAM, INK, Piece, RoughFilter, Silhouette, SPARKLE } from "./HeroColla
 import { mallLabel } from "@/lib/search";
 import { goHome } from "@/lib/nav";
 import { queueToast } from "@/lib/toast";
+import { TargetSlider } from "./TargetSlider";
 import { BottomBar, primaryClass } from "./ui";
 
 const STAMP: Record<Verdict, string> = {
@@ -125,39 +126,19 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
         </div>
 
         {verdict === "기다려요" && (
-          <div className="mt-3 rounded-2xl bg-soft p-4">
-            <p aria-live="polite" className="text-center">
-              <span className="block text-sm font-bold">
-                목표 가격 <span className="text-2xl font-black text-brand">{formatPrice(target)}</span>
-              </span>
-              <span className="mt-1 block text-xs text-sub">
-                지금보다 {percent}%{savings > 0 && ` · ${formatPrice(savings)} 아껴요`}
-              </span>
-            </p>
-            <input
-              type="range"
-              aria-label="할인율"
-              aria-valuetext={`${percent}% 할인, 목표 가격 ${formatPrice(target)}`}
-              min={MIN_PERCENT}
-              max={MAX_PERCENT}
-              step={PERCENT_STEP}
-              value={percent}
-              onChange={(e) => slide(Number(e.target.value))}
-              className="target-slider mt-3"
-              style={{ "--fill": `${((percent - MIN_PERCENT) / (MAX_PERCENT - MIN_PERCENT)) * 100}%` } as React.CSSProperties}
-            />
-            <div className="flex justify-between px-1 text-xs font-bold text-sub">
-              <span>{MIN_PERCENT}%</span>
-              <span>{MAX_PERCENT}%</span>
-            </div>
-            <p role="status" className="mt-3 text-center text-xs text-sub">
-              {saved === "failed"
+          <TargetSlider
+            percent={percent}
+            target={target}
+            savings={savings}
+            onChange={slide}
+            status={
+              saved === "failed"
                 ? "이 브라우저에서는 저장할 수 없어요. 시크릿 모드인지 확인해주세요."
                 : saved === "yes"
                   ? "저장했어요. 홈의 다시 볼 상품에서 볼 수 있어요"
-                  : "알림은 없어요. 저장하면 다음에 들어올 때 보여드려요"}
-            </p>
-          </div>
+                  : "알림은 없어요. 저장하면 다음에 들어올 때 보여드려요"
+            }
+          />
         )}
 
         {verdict === "지금 사요" && bought && (
