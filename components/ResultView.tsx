@@ -6,7 +6,7 @@ import { trackResultView } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { guessKind, type Kind } from "@/lib/kind";
 import { answerLabels } from "@/lib/chips";
-import { clampTarget, defaultTarget, discountTarget, TARGET_STEP } from "@/lib/target";
+import { DEFAULT_PERCENT, discountTarget, MAX_PERCENT, MIN_PERCENT, nearestPercent, PERCENT_STEP } from "@/lib/target";
 import type { Answers, Item } from "@/lib/types";
 import { judge, type Verdict } from "@/lib/verdict";
 import { loadSaved, removeSaved, saveItem } from "@/lib/saved";
@@ -22,11 +22,6 @@ const STAMP: Record<Verdict, string> = {
   기다려요: "border-brand text-brand",
   "안 사도 돼요": "border-ink text-ink",
 };
-
-const DISCOUNTS = [10, 20, 30];
-
-const stepClass =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-xl font-bold disabled:text-line";
 
 // 뒤로 갔다가 같은 결론을 다시 봐도 한 번만 측정
 const tracked = new Set<string>();
@@ -60,11 +55,12 @@ function StampCard({ kind, verdict }: { kind: Kind; verdict: Verdict }) {
 export function ResultView({ item, answers, onRestart }: { item: Item; answers: Answers; onRestart: () => void }) {
   const router = useRouter();
   const kind = guessKind(item.name);
-  const [target, setTarget] = useState(() => {
+  const [percent, setPercent] = useState(() => {
     const previous = loadSaved().find((w) => w.id === item.id)?.targetPrice;
-    return previous === undefined ? defaultTarget(item.price) : clampTarget(previous, item.price);
+    return previous === undefined ? DEFAULT_PERCENT : nearestPercent(previous, item.price);
   });
-  const [discount, setDiscount] = useState<number | null>(null); // 고른 할인 칩
+  const target = discountTarget(item.price, percent);
+  const savings = item.price - target;
   // 이유 문장의 가격은 아래 목표가(−/+, 칩)와 항상 같다
   const { verdict, reason } = judge(answers, item.price, target);
   const [saved, setSaved] = useState<"no" | "yes" | "failed">("no");
@@ -87,15 +83,8 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
     trackResultView({ verdict, mall: item.mall, price: item.price });
   }, [item, answers, verdict]);
 
-  function adjust(delta: number) {
-    setTarget((value) => clampTarget(value + delta, item.price));
-    setDiscount(null);
-    setSaved("no");
-  }
-
-  function pickDiscount(percent: number) {
-    setTarget(discountTarget(item.price, percent));
-    setDiscount(percent);
+  function slide(next: number) {
+    setPercent(next);
     setSaved("no");
   }
 
@@ -136,35 +125,32 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
         </div>
 
         {verdict === "기다려요" && (
-          <div className="mt-3 rounded-2xl bg-soft p-3">
-            <div role="group" aria-label="할인율로 목표 가격 정하기" className="mb-3 grid grid-cols-3 gap-2">
-              {DISCOUNTS.map((percent) => (
-                <button
-                  key={percent}
-                  type="button"
-                  aria-pressed={discount === percent}
-                  onClick={() => pickDiscount(percent)}
-                  className={`h-11 rounded-xl border text-sm font-bold ${
-                    discount === percent ? "border-ink bg-ink text-white" : "border-line bg-white text-sub"
-                  }`}
-                >
-                  {percent}% 할인
-                </button>
-              ))}
+          <div className="mt-3 rounded-2xl bg-soft p-4">
+            <p aria-live="polite" className="text-center">
+              <span className="block text-sm font-bold">
+                목표 가격 <span className="text-2xl font-black text-brand">{formatPrice(target)}</span>
+              </span>
+              <span className="mt-1 block text-xs text-sub">
+                지금보다 {percent}%{savings > 0 && ` · ${formatPrice(savings)} 아껴요`}
+              </span>
+            </p>
+            <input
+              type="range"
+              aria-label="할인율"
+              aria-valuetext={`${percent}% 할인, 목표 가격 ${formatPrice(target)}`}
+              min={MIN_PERCENT}
+              max={MAX_PERCENT}
+              step={PERCENT_STEP}
+              value={percent}
+              onChange={(e) => slide(Number(e.target.value))}
+              className="target-slider mt-3"
+              style={{ "--fill": `${((percent - MIN_PERCENT) / (MAX_PERCENT - MIN_PERCENT)) * 100}%` } as React.CSSProperties}
+            />
+            <div className="flex justify-between px-1 text-xs font-bold text-sub">
+              <span>{MIN_PERCENT}%</span>
+              <span>{MAX_PERCENT}%</span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <button type="button" aria-label="목표 가격 내리기" className={stepClass} disabled={target <= clampTarget(0, item.price)} onClick={() => adjust(-TARGET_STEP)}>
-                −
-              </button>
-              <p aria-live="polite" className="text-center text-sm font-bold">
-                목표 가격 <span className="text-lg font-black text-brand">{formatPrice(target)}</span>
-                <span className="block">이하면 사요</span>
-              </p>
-              <button type="button" aria-label="목표 가격 올리기" className={stepClass} disabled={target >= item.price} onClick={() => adjust(TARGET_STEP)}>
-                +
-              </button>
-            </div>
-            <p role="status" className="mt-2 text-center text-xs text-sub">
+            <p role="status" className="mt-3 text-center text-xs text-sub">
               {saved === "failed"
                 ? "이 브라우저에서는 저장할 수 없어요. 시크릿 모드인지 확인해주세요."
                 : saved === "yes"

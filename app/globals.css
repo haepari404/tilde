@@ -40,3 +40,45 @@ input:focus {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* 목표가 슬라이더: 손잡이 44px, 칠한 부분은 검정 */
+.target-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-bottom: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.target-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--color-ink) var(--fill), var(--color-line) var(--fill));
+}
+.target-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--color-ink) var(--fill), var(--color-line) var(--fill));
+}
+.target-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -18px;
+  border-radius: 50%;
+  border: 4px solid var(--color-ink);
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+.target-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid var(--color-ink);
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
