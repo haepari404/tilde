@@ -6,7 +6,7 @@ import { trackResultView } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { guessKind, type Kind } from "@/lib/kind";
 import { answerLabels } from "@/lib/chips";
-import { clampTarget, defaultTarget, TARGET_STEP } from "@/lib/target";
+import { clampTarget, defaultTarget, discountTarget, TARGET_STEP } from "@/lib/target";
 import type { Answers, Item } from "@/lib/types";
 import { judge, type Verdict } from "@/lib/verdict";
 import { loadSaved, removeSaved, saveItem } from "@/lib/saved";
@@ -22,6 +22,8 @@ const STAMP: Record<Verdict, string> = {
   기다려요: "border-brand text-brand",
   "안 사도 돼요": "border-ink text-ink",
 };
+
+const DISCOUNTS = [10, 20, 30];
 
 const stepClass =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-xl font-bold disabled:text-line";
@@ -57,12 +59,14 @@ function StampCard({ kind, verdict }: { kind: Kind; verdict: Verdict }) {
 
 export function ResultView({ item, answers, onRestart }: { item: Item; answers: Answers; onRestart: () => void }) {
   const router = useRouter();
-  const { verdict, reason } = judge(answers, item.price);
   const kind = guessKind(item.name);
   const [target, setTarget] = useState(() => {
     const previous = loadSaved().find((w) => w.id === item.id)?.targetPrice;
     return previous === undefined ? defaultTarget(item.price) : clampTarget(previous, item.price);
   });
+  const [discount, setDiscount] = useState<number | null>(null); // 고른 할인 칩
+  // 이유 문장의 가격은 아래 목표가(−/+, 칩)와 항상 같다
+  const { verdict, reason } = judge(answers, item.price, target);
   const [saved, setSaved] = useState<"no" | "yes" | "failed">("no");
   const [bought, setBought] = useState(false);
 
@@ -85,6 +89,13 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
 
   function adjust(delta: number) {
     setTarget((value) => clampTarget(value + delta, item.price));
+    setDiscount(null);
+    setSaved("no");
+  }
+
+  function pickDiscount(percent: number) {
+    setTarget(discountTarget(item.price, percent));
+    setDiscount(percent);
     setSaved("no");
   }
 
@@ -110,9 +121,13 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
               <p className="text-lg font-extrabold">{formatPrice(item.price)}</p>
             </div>
           </div>
-          <p className="mt-3 text-sm font-bold text-[#666]">{reason}</p>
+          <p className="mt-3 text-sm font-bold text-[#666]">
+            {verdict === "안 사도 돼요" ? `${reason}. ${item.mall === "기타" ? "저장해둔 곳에서" : `${item.mall} 찜에서`} 지워도 괜찮아요` : reason}
+          </p>
           <ul aria-label="내가 고른 답" className="mt-2 flex flex-wrap gap-1.5">
-            {answerLabels(answers).map((chip) => (
+            {answerLabels(answers)
+              .filter((_, i) => !(verdict === "안 사도 돼요" && i === 2 && answers.price === "세일 기다리는 중"))
+              .map((chip) => (
               <li key={chip} className="rounded-full bg-soft px-2.5 py-1 text-xs font-bold text-ink">
                 {chip}
               </li>
@@ -122,6 +137,21 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
 
         {verdict === "기다려요" && (
           <div className="mt-3 rounded-2xl bg-soft p-3">
+            <div role="group" aria-label="할인율로 목표 가격 정하기" className="mb-3 grid grid-cols-3 gap-2">
+              {DISCOUNTS.map((percent) => (
+                <button
+                  key={percent}
+                  type="button"
+                  aria-pressed={discount === percent}
+                  onClick={() => pickDiscount(percent)}
+                  className={`h-11 rounded-xl border text-sm font-bold ${
+                    discount === percent ? "border-ink bg-ink text-white" : "border-line bg-white text-sub"
+                  }`}
+                >
+                  {percent}% 할인
+                </button>
+              ))}
+            </div>
             <div className="flex items-center justify-between gap-2">
               <button type="button" aria-label="목표 가격 내리기" className={stepClass} disabled={target <= clampTarget(0, item.price)} onClick={() => adjust(-TARGET_STEP)}>
                 −
@@ -148,11 +178,6 @@ export function ResultView({ item, answers, onRestart }: { item: Item; answers: 
           <p className="mt-3 text-center text-sm text-sub">다시 볼 상품에 담았어요. 홈에서 볼 수 있어요</p>
         )}
 
-        {verdict === "안 사도 돼요" && (
-          <p className="mt-3 text-center text-sm text-sub">
-            {item.mall === "기타" ? "저장해둔 곳에서" : `${item.mall} 찜에서`} 지워두면 정리돼요
-          </p>
-        )}
       </div>
 
       <BottomBar>

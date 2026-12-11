@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { guessKind } from "../lib/kind.ts";
-import { clampTarget, defaultTarget } from "../lib/target.ts";
+import { clampTarget, defaultTarget, discountTarget } from "../lib/target.ts";
 
 test("목표가 기본값과 범위", () => {
   assert.equal(defaultTarget(59000), 50000);
@@ -9,6 +9,14 @@ test("목표가 기본값과 범위", () => {
   assert.equal(defaultTarget(900), 900);
   assert.equal(clampTarget(60000, 59000), 59000);
   assert.equal(clampTarget(0, 59000), 1000);
+});
+
+test("할인 칩 목표가는 천 원 단위로 반올림한다", () => {
+  assert.deepEqual([10, 20, 30].map((p) => discountTarget(59000, p)), [53000, 47000, 41000]);
+  assert.equal(discountTarget(128000, 10), 115000); // 115,200
+  assert.equal(discountTarget(15000, 10), 14000); // 13,500은 올림
+  assert.equal(discountTarget(900, 30), 900); // 가격보다 높아지지 않는다
+  assert.equal(discountTarget(1500, 30), 1000); // 1,050 → 1,000
 });
 
 test("상품명으로 종류 추측", () => {
