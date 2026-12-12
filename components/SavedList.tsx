@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { trackSavedItemAction, trackSavedListViewed, type SavedAction } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { guessKind } from "@/lib/kind";
-import { loadSaved, removeSaved } from "@/lib/saved";
+import { answersOf, loadSaved, removeSaved } from "@/lib/saved";
 import { mallLabel } from "@/lib/search";
 import type { SavedItem } from "@/lib/types";
 import { clearFromHome } from "@/lib/nav";
@@ -60,7 +60,12 @@ export function SavedList() {
       <ul>
         {shown.map((item) => (
           <li key={item.id} className="border-t border-line py-3 first:mt-2">
-            <div className="flex gap-3">
+            {/* 상품 정보 부분이 링크다. 누르면 저장된 결과 화면. 버튼과 링크는 링크 안에 넣을 수 없어서 아래 줄에 따로 둔다 */}
+            <FromHomeLink
+              href={answersOf(item) ? `/saved?id=${item.id}` : `/try?id=${item.id}`}
+              onClick={() => act(answersOf(item) ? "view_result" : "rejudge", item)}
+              className="flex gap-3 rounded-lg"
+            >
               <Silhouette kind={guessKind(item.name)} className="h-14 w-12 shrink-0 rounded-lg" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{item.name}</p>
@@ -82,6 +87,12 @@ export function SavedList() {
                     </>
                   )}
                 </p>
+              </div>
+              <span aria-hidden className="self-center text-xl text-sub">
+                ›
+              </span>
+            </FromHomeLink>
+            <div className="pl-[60px]">
                 <div className="mt-1 flex items-center gap-4">
                   {item.verdict === "buy" ? (
                     <BuyLink
@@ -111,7 +122,6 @@ export function SavedList() {
                     그만 볼래요
                   </button>
                 </div>
-              </div>
             </div>
           </li>
         ))}

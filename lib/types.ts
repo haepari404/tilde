@@ -3,7 +3,7 @@ export type Mall = (typeof MALLS)[number];
 
 export const QUESTIONS = [
   { key: "when", title: "지금 어떤 마음이에요?", options: ["이번 주", "이번 시즌", "언젠가"] },
-  { key: "similar", title: "비슷한 거 이미 있어요?", options: ["없어요", "비슷한 게 있어요"] },
+  { key: "similar", title: "비슷한 게 이미 있어요?", options: ["없어요", "비슷한 게 있어요"] },
   { key: "price", title: "가격은 어때요?", options: ["괜찮아요", "세일 기다리는 중", "좀 비싸요"] },
 ] as const;
 

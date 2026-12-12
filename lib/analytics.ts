@@ -130,7 +130,7 @@ export const trackHelpfulAnswered = (answer: "yes" | "unsure" | "no", verdict: V
   track("helpful_answered", real(decisionId), { answer, verdict: verdictCode(verdict) });
 
 // 홈 목록 안 버튼 (신규 사양에 없는 기존 이벤트라 그대로 두고 공통 속성만 붙인다)
-export type SavedAction = "view_shop" | "rejudge" | "dismiss" | "expand";
+export type SavedAction = "view_shop" | "rejudge" | "dismiss" | "expand" | "view_result";
 export const trackSavedItemAction = (action: SavedAction, isReturnVisit: boolean, verdict?: SavedVerdict) => {
   if (notDoubleTap(`saved-item|${action}`, 500)) {
     track("saved_item_action", { isSample: false }, { action, is_return_visit: isReturnVisit, ...(verdict && { verdict }) });

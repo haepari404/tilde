@@ -1,5 +1,5 @@
 // "다시 볼 상품"(지금 사요·기다려요)만 브라우저에 저장한다
-import { MALLS, type SavedItem } from "./types.ts";
+import { MALLS, QUESTIONS, type Answers, type SavedItem } from "./types.ts";
 
 const KEY = "dasibom.waiting"; // 예전에 저장한 값을 그대로 읽으려고 키는 바꾸지 않는다
 
@@ -47,3 +47,10 @@ function write(items: SavedItem[]) {
 
 export const saveItem = (item: SavedItem) => write(upsertSaved(loadSaved(), item));
 export const removeSaved = (id: string) => write(loadSaved().filter((s) => s.id !== id));
+
+/** 저장된 답이 모두 올바르면 돌려준다. 아주 예전 값처럼 답이 없으면 null (결과를 다시 만들 수 없다) */
+export function answersOf(item: SavedItem): Answers | null {
+  const answers = item.answers as Partial<Record<string, string>> | undefined;
+  if (!answers) return null;
+  return QUESTIONS.every((q) => (q.options as readonly string[]).includes(answers[q.key] ?? "")) ? item.answers : null;
+}
