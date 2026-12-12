@@ -1,5 +1,5 @@
 import mixpanel from "mixpanel-browser";
-import { answerCode, priceRange, recordingOffFrom, shopCode, sourceFrom, verdictCode } from "./tracking";
+import { answerCode, priceRange, recheckCode, recordingOffFrom, rejudgeProps, shopCode, sourceFrom, verdictCode, type RecheckChoice } from "./tracking";
 import type { Answers, Mall, SavedVerdict } from "./types";
 import type { Verdict } from "./verdict";
 
@@ -21,7 +21,7 @@ export function captureSource(): "ut" | "general" {
 
 // 이벤트마다 붙는 공통 속성: src, is_sample, app_version (+ 판단 흐름이면 decision_id)
 // 상품명·상품 URL·자유 입력은 보내지 않는다. 같은 브라우저는 믹스패널의 익명 id(localStorage)로 이어진다
-type Common = { isSample: boolean; decisionId?: string };
+type Common = { isSample: boolean; decisionId?: string; rejudge?: boolean };
 
 const ME_KEY = "dasibom.me";
 
@@ -73,6 +73,7 @@ function track(event: string, common: Common, properties: Record<string, unknown
     is_sample: common.isSample,
     app_version: APP_VERSION,
     ...(common.decisionId && { decision_id: common.decisionId }),
+    ...rejudgeProps(common.rejudge), // 다시 판단 흐름에서만 is_rejudge: true. 첫 판정 흐름의 이벤트는 그대로
   });
 }
 
@@ -87,31 +88,35 @@ const notDoubleTap = (key: string, ms = 1000) => {
   return true;
 };
 
-const real = (decisionId: string): Common => ({ isSample: false, decisionId });
+const real = (decisionId: string, rejudge?: boolean): Common => ({ isSample: false, decisionId, rejudge });
 
 /** 상품 입력을 마침. 이 판단 흐름의 decision_id가 여기서 시작된다 */
 export const trackProductSubmitted = (decisionId: string, mall: Mall, price: number) =>
   track("product_submitted", real(decisionId), { shop: shopCode(mall), price_range: priceRange(price) });
 
 /** 질문에 답함. 답을 바꾸면 같은 step의 이벤트가 또 온다 → 집계는 decision_id+step의 마지막 이벤트를 최종 답으로 본다 */
-export const trackQuestionAnswered = <K extends keyof Answers>(decisionId: string, step: 1 | 2 | 3, key: K, answer: Answers[K]) =>
-  track("question_answered", real(decisionId), { step, answer: answerCode(key, answer) });
+export const trackQuestionAnswered = <K extends keyof Answers>(decisionId: string, step: 1 | 2 | 3, key: K, answer: Answers[K], rejudge?: boolean) =>
+  track("question_answered", real(decisionId, rejudge), { step, answer: answerCode(key, answer) });
+
+/** 다시 판단의 질문 1개("지금 가격은 어때요?")에 답함. 질문이 하나라 step은 1 */
+export const trackRecheckAnswered = (decisionId: string, choice: RecheckChoice) =>
+  track("question_answered", real(decisionId, true), { step: 1, answer: recheckCode(choice) });
 
 /** 결과를 봄(내 상품) 또는 홈 예시 카드를 봄(is_sample). 같은 판단·같은 답이면 한 번만 */
-export function trackDecisionViewed(verdict: Verdict, ctx: { decisionId: string; answers: Answers } | "sample") {
+export function trackDecisionViewed(verdict: Verdict, ctx: { decisionId: string; answers: Answers; rejudge?: boolean } | "sample") {
   if (ctx === "sample") {
     if (once("sample-view")) track("decision_viewed", { isSample: true }, { verdict: verdictCode(verdict) });
     return;
   }
   if (once(`view|${ctx.decisionId}|${JSON.stringify(ctx.answers)}`)) {
-    track("decision_viewed", real(ctx.decisionId), { verdict: verdictCode(verdict) });
+    track("decision_viewed", real(ctx.decisionId, ctx.rejudge), { verdict: verdictCode(verdict) });
   }
 }
 
 export type ResultAction = "shop" | "save" | "retry" | "home";
-export const trackResultAction = (action: ResultAction, verdict: Verdict, decisionId: string) => {
+export const trackResultAction = (action: ResultAction, verdict: Verdict, decisionId: string, rejudge?: boolean) => {
   if (notDoubleTap(`action|${decisionId}|${action}`)) {
-    track("result_action_clicked", real(decisionId), { action, verdict: verdictCode(verdict) });
+    track("result_action_clicked", real(decisionId, rejudge), { action, verdict: verdictCode(verdict) });
   }
 };
 
@@ -121,8 +126,8 @@ export const trackSavedListViewed = (count: number) => {
 };
 
 /** 실제로 저장에 성공했을 때만 */
-export const trackDecisionSaved = (verdict: SavedVerdict, decisionId: string) => {
-  if (once(`saved|${decisionId}|${verdict}`)) track("decision_saved", real(decisionId), { verdict });
+export const trackDecisionSaved = (verdict: SavedVerdict, decisionId: string, rejudge?: boolean) => {
+  if (once(`saved|${decisionId}|${verdict}`)) track("decision_saved", real(decisionId, rejudge), { verdict });
 };
 
 /** 도움이 됐나요 응답. UI는 아직 없음(출시 후 구현). 답을 바꿀 수 있으면 decision_id의 마지막 이벤트를 최종 답으로 본다 */

@@ -16,7 +16,7 @@ import { queueToast } from "@/lib/toast";
 import { TargetSlider } from "./TargetSlider";
 import { BottomBar, primaryClass } from "./ui";
 
-export function ResultView({ item, answers, decisionId, onRestart }: { item: Item; answers: Answers; decisionId: string; onRestart: () => void }) {
+export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { item: Item; answers: Answers; decisionId: string; onRestart: () => void; rejudge?: boolean }) {
   const router = useRouter();
   const [percent, setPercent] = useState(() => {
     const previous = loadSaved().find((w) => w.id === item.id)?.targetPrice;
@@ -36,15 +36,15 @@ export function ResultView({ item, answers, decisionId, onRestart }: { item: Ite
       const same = current?.verdict === "buy" && JSON.stringify(current.answers) === JSON.stringify(answers);
       const savedNow = !same && saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "buy" });
       setBought(same || savedNow);
-      if (savedNow) trackDecisionSaved("buy", decisionId); // 실제로 저장에 성공했을 때만
+      if (savedNow) trackDecisionSaved("buy", decisionId, rejudge); // 실제로 저장에 성공했을 때만
     } else if (verdict === "안 사도 돼요" || current?.verdict === "buy") {
       removeSaved(item.id);
     }
 
-    trackDecisionViewed(verdict, { decisionId, answers }); // 같은 판단·같은 답이면 한 번만
-  }, [item, answers, verdict, decisionId]);
+    trackDecisionViewed(verdict, { decisionId, answers, rejudge }); // 같은 판단·같은 답이면 한 번만
+  }, [item, answers, verdict, decisionId, rejudge]);
 
-  const act = (action: "shop" | "save" | "retry" | "home") => trackResultAction(action, verdict, decisionId);
+  const act = (action: "shop" | "save" | "retry" | "home") => trackResultAction(action, verdict, decisionId, rejudge);
 
   function slide(next: number) {
     setPercent(next);
@@ -55,7 +55,7 @@ export function ResultView({ item, answers, decisionId, onRestart }: { item: Ite
     const ok = saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "wait", targetPrice: target });
     setSaved(ok ? "yes" : "failed");
     if (!ok) return;
-    trackDecisionSaved("wait", decisionId);
+    trackDecisionSaved("wait", decisionId, rejudge);
     // 토스트는 홈에 도착한 뒤에 뜬다. 입력·질문·결과 화면은 방문 기록에 남지 않는다
     queueToast("다시 볼 상품에 담았어요");
     goHome(router);

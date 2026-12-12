@@ -22,5 +22,8 @@ export const WHEN_TEXT: Record<Answers["when"], string> = {
 
 export type Item = { id: string; name: string; price: number; mall: Mall };
 export type SavedVerdict = "buy" | "wait";
-/** 다시 볼 상품. "지금 사요"는 targetPrice가 없다 */
-export type SavedItem = Item & { answers: Answers; decidedAt: number; verdict: SavedVerdict; targetPrice?: number };
+/**
+ * 다시 볼 상품. "지금 사요"는 보통 targetPrice가 없다.
+ * 다시 판단에서 "목표가 이하로 내려갔어요"를 고르면 "지금 사요"로 바뀌고, 이유 문장에 쓰려고 targetPrice를 남기며 droppedBelowTarget이 true가 된다
+ */
+export type SavedItem = Item & { answers: Answers; decidedAt: number; verdict: SavedVerdict; targetPrice?: number; droppedBelowTarget?: boolean };

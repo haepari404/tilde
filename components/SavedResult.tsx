@@ -3,13 +3,12 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { trackSavedItemAction, type SavedAction } from "@/lib/analytics";
-import { answerLabels, waitNote } from "@/lib/chips";
-import { answersOf, loadSaved, removeSaved } from "@/lib/saved";
+import { loadSaved, removeSaved } from "@/lib/saved";
+import { savedCard } from "@/lib/recheck";
 import { goHome } from "@/lib/nav";
 import { mallLabel } from "@/lib/search";
 import type { SavedItem } from "@/lib/types";
 import { isReturnVisit } from "@/lib/visit";
-import { judge } from "@/lib/verdict";
 import { BuyLink } from "./BuyLink";
 import { DecisionCard } from "./DecisionCard";
 import { BottomBar, Logo, primaryClass } from "./ui";
@@ -24,8 +23,7 @@ export function SavedResult() {
     setItem(loadSaved().find((s) => s.id === id) ?? null);
   }, [id]);
 
-  const answers = item ? answersOf(item) : null;
-  const decision = answers ? judge(answers) : null;
+  const card = item ? savedCard(item) : null;
   const act = (action: SavedAction) => item && trackSavedItemAction(action, isReturnVisit(), item.verdict);
 
   return (
@@ -37,7 +35,7 @@ export function SavedResult() {
         <Logo />
       </header>
 
-      {item === undefined ? null : !item || !answers || !decision ? (
+      {item === undefined ? null : !item || !card ? (
         <>
           <p className="px-5 pt-6 text-center font-bold">저장된 상품을 찾을 수 없어요</p>
           <BottomBar>
@@ -52,10 +50,10 @@ export function SavedResult() {
             <DecisionCard
               heading
               large
-              verdict={decision.verdict}
-              reason={decision.reason}
-              note={item.verdict === "wait" && item.targetPrice !== undefined ? waitNote(item.targetPrice) : undefined}
-              chips={answerLabels(answers)}
+              verdict={card.verdict}
+              reason={card.reason}
+              note={card.note}
+              chips={card.chips}
               item={item}
             />
           </div>

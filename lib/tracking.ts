@@ -23,6 +23,14 @@ const ANSWER: { [K in keyof Answers]: Record<Answers[K], string> } = {
 };
 export const answerCode = <K extends keyof Answers>(key: K, answer: Answers[K]) => ANSWER[key][answer];
 
+/** 다시 판단하는 흐름의 이벤트에만 붙는 속성. 첫 판정 흐름의 이벤트에는 붙이지 않는다 */
+export const rejudgeProps = (rejudge?: boolean) => (rejudge ? { is_rejudge: true } : {});
+
+/** 다시 판단의 질문 1개("지금 가격은 어때요?")의 답. question_answered의 answer로 보낸다 */
+export type RecheckChoice = "dropped" | "same" | "check";
+const RECHECK: Record<RecheckChoice, string> = { dropped: "price_dropped", same: "price_same", check: "check_shop" };
+export const recheckCode = (choice: RecheckChoice) => RECHECK[choice];
+
 export const verdictCode = (verdict: Verdict) =>
   ({ "지금 사요": "buy", 기다려요: "wait", "안 사도 돼요": "skip" })[verdict];
 

@@ -2,8 +2,9 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { QUESTIONS, WHEN_TEXT, type Answers, type Item } from "@/lib/types";
+import { QUESTIONS, WHEN_TEXT, type Answers, type Item, type SavedItem } from "@/lib/types";
 import { loadSaved } from "@/lib/saved";
+import { recheckable } from "@/lib/recheck";
 import { trackProductSubmitted, trackQuestionAnswered } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { priceRange, shopCode } from "@/lib/tracking";
@@ -11,6 +12,7 @@ import { goHome } from "@/lib/nav";
 import { guessKind } from "@/lib/kind";
 import { Silhouette } from "./HeroCollage";
 import { ItemForm } from "./ItemForm";
+import { RecheckView } from "./RecheckView";
 import { ResultView } from "./ResultView";
 import { Logo } from "./ui";
 
@@ -27,6 +29,10 @@ export function TryFlow() {
   // 상품을 입력할 때 새로 만드는 구매 판단 식별값. 이 판단 흐름의 이벤트에 공통으로 붙는다 (상품 정보와 무관한 임의 값)
   const [decisionId, setDecisionId] = useState<string | null>(null);
   const submittedAs = useRef("");
+  // 목록의 "다시 판단하기"로 들어왔는지. 이 흐름의 이벤트에는 is_rejudge: true가 붙는다
+  const [rejudge, setRejudge] = useState(false);
+  // 목표가가 있는 기다려요 상품이면 질문 3개 대신 가격 질문 1개로 다시 판단한다
+  const [recheck, setRecheck] = useState<(SavedItem & { targetPrice: number }) | null>(null);
 
   function submitItem(next: Item) {
     setItem(next);
@@ -50,6 +56,8 @@ export function TryFlow() {
     const found = loadSaved().find((w) => w.id === waitingId);
     if (found) {
       setItem({ id: found.id, name: found.name, price: found.price, mall: found.mall });
+      setRejudge(true);
+      setRecheck(recheckable(found) ? found : null);
       setDecisionId(crypto.randomUUID()); // 다시 판단하기도 새 판단 흐름 (입력 단계가 없어 product_submitted는 보내지 않는다)
     }
     window.history.replaceState(null, "", found ? "/try?step=1" : "/try");
@@ -64,6 +72,8 @@ export function TryFlow() {
     setItem(null);
     setAnswers({});
     setDecisionId(null);
+    setRejudge(false);
+    setRecheck(null);
     submittedAs.current = "";
     window.history.replaceState(null, "", "/try");
   }
@@ -76,7 +86,7 @@ export function TryFlow() {
     <>
       <header className="flex items-center gap-1 px-3 pb-1 pt-[calc(env(safe-area-inset-top)+0.25rem)]">
         <button type="button" aria-label="뒤로 가기" onClick={() => {
-            if (step === RESULT) goHome(router);
+            if (recheck || step === RESULT) goHome(router);
             else if (step >= 1) go(step - 1);
             else router.back();
           }} className="h-11 w-11 text-2xl">
@@ -85,7 +95,9 @@ export function TryFlow() {
         <Logo />
       </header>
 
-      {step === 0 && (
+      {recheck && item && decisionId && <RecheckView item={recheck} decisionId={decisionId} onRestart={restart} />}
+
+      {!recheck && step === 0 && (
         <ItemForm
           key={item?.id ?? "new"}
           initial={item}
@@ -93,7 +105,7 @@ export function TryFlow() {
         />
       )}
 
-      {question && (
+      {!recheck && question && (
         <div className="px-5 pt-2">
           {item && (
             <div className="mb-4 flex items-center gap-3 rounded-xl bg-soft p-2">
@@ -118,7 +130,7 @@ export function TryFlow() {
                 aria-pressed={answers[question.key] === option}
                 onClick={() => {
                   setAnswers((a) => ({ ...a, [question.key]: option }));
-                  if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3, question.key, option as never);
+                  if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3, question.key, option as never, rejudge);
                   go(step + 1);
                 }}
                 className={`h-16 w-full rounded-2xl border text-base font-bold ${
@@ -132,8 +144,8 @@ export function TryFlow() {
         </div>
       )}
 
-      {step === RESULT && item && complete && decisionId && (
-        <ResultView item={item} answers={answers as Answers} decisionId={decisionId} onRestart={restart} />
+      {!recheck && step === RESULT && item && complete && decisionId && (
+        <ResultView item={item} answers={answers as Answers} decisionId={decisionId} onRestart={restart} rejudge={rejudge} />
       )}
     </>
   );
