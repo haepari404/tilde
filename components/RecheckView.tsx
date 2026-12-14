@@ -10,6 +10,7 @@ import { recheckCard, recheckSaved, type RecheckAnswer } from "@/lib/recheck";
 import { answersOf, saveItem } from "@/lib/saved";
 import { mallLabel } from "@/lib/search";
 import type { SavedItem } from "@/lib/types";
+import { HelpfulRow } from "./HelpfulRow";
 import { BuyLink } from "./BuyLink";
 import { DecisionCard } from "./DecisionCard";
 import { Silhouette } from "./HeroCollage";
@@ -94,6 +95,7 @@ export function RecheckView({ item, decisionId, onRestart }: { item: SavedItem &
       <div className="px-5 pt-2 pb-2">
         <DecisionCard heading large verdict={card.verdict} reason={card.reason} note={card.note} chips={card.chips} item={item} />
         {answer === "dropped" && saved && <p className="mt-3 text-center text-sm text-sub">다시 볼 상품에서 지금 사요로 바뀌었어요</p>}
+        <HelpfulRow verdict={card.verdict} decisionId={decisionId} rejudge />
       </div>
       <BottomBar>
         {answer === "dropped" ? (

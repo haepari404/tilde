@@ -6,6 +6,7 @@ import type { Verdict } from "./verdict";
 const token = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
 const SRC_KEY = "dasibom.src";
+const HOME_VIEWED_KEY = "dasibom.homeViewed";
 let ready = false;
 
 /** 접속 경로(?src=ut)를 이 탭의 세션 동안 기억한다. 앱 어느 화면에서 열어도 맨 먼저 부른다 */
@@ -130,9 +131,26 @@ export const trackDecisionSaved = (verdict: SavedVerdict, decisionId: string, re
   if (once(`saved|${decisionId}|${verdict}`)) track("decision_saved", real(decisionId, rejudge), { verdict });
 };
 
-/** 도움이 됐나요 응답. UI는 아직 없음(출시 후 구현). 답을 바꿀 수 있으면 decision_id의 마지막 이벤트를 최종 답으로 본다 */
-export const trackHelpfulAnswered = (answer: "yes" | "unsure" | "no", verdict: Verdict, decisionId: string) =>
-  track("helpful_answered", real(decisionId), { answer, verdict: verdictCode(verdict) });
+/** 결과 아래 "도움이 됐나요?" 응답. 같은 판단의 같은 판정에는 화면에서 한 번만 물어본다 */
+export const trackHelpfulAnswered = (answer: "yes" | "no", verdict: Verdict, decisionId: string, rejudge?: boolean) =>
+  track("helpful_answered", real(decisionId, rejudge), { answer, verdict: verdictCode(verdict) });
+
+/** 홈을 봄. 같은 탭에서 한 번 (새로고침하거나 홈에 다시 와도 안 보낸다) */
+export function trackHomeViewed() {
+  if (isRecordingOff() || !once("home-viewed")) return;
+  try {
+    if (sessionStorage.getItem(HOME_VIEWED_KEY)) return;
+    sessionStorage.setItem(HOME_VIEWED_KEY, "1");
+  } catch {
+    // sessionStorage를 못 쓰면 페이지를 연 동안 한 번만
+  }
+  track("home_viewed", { isSample: false });
+}
+
+/** 홈의 주 버튼("살까 말까 묻기")을 누름 */
+export const trackCtaClicked = () => {
+  if (notDoubleTap("cta")) track("cta_clicked", { isSample: false });
+};
 
 // 홈 목록 안 버튼 (신규 사양에 없는 기존 이벤트라 그대로 두고 공통 속성만 붙인다)
 export type SavedAction = "view_shop" | "rejudge" | "dismiss" | "expand" | "view_result";

@@ -1,9 +1,9 @@
 import type { Viewport } from "next";
-import { FromHomeLink } from "@/components/FromHomeLink";
+import { HomeCta } from "@/components/HomeCta";
 import { SampleCard } from "@/components/SampleCard";
 import { Toast } from "@/components/Toast";
 import { SavedList } from "@/components/SavedList";
-import { BottomBar, Logo, primaryClass } from "@/components/ui";
+import { BottomBar, Logo } from "@/components/ui";
 
 const MAGENTA = "#AD2758"; // hero-top.svg 배경색과 같다
 const CREAM_TEXT = "#FFF8E7";
@@ -36,9 +36,7 @@ export default function Home() {
         <SampleCard />
       </div>
       <BottomBar>
-        <FromHomeLink href="/try" className={primaryClass}>
-          살까 말까 묻기
-        </FromHomeLink>
+        <HomeCta />
       </BottomBar>
     </>
   );

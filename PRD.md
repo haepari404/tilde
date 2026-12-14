@@ -114,7 +114,9 @@
 | `result_action_clicked` | 결과 화면 버튼 클릭 | `action`(`shop`: {쇼핑몰}에서 보기·그래도 …보기 / `save`: 목표가로 저장하기 / `retry`: 하나 더 해보기·다른 상품 고민하기 / `home`: 홈으로), `verdict` | 같은 `decision_id`·`action`은 1초 안에 두 번 보내지 않음 |
 | `saved_list_viewed` | 홈의 "다시 볼 상품" 목록이 절반 이상 보이거나 "더 보기"를 누름. 저장 0개면 안 보냄 | `count`(저장된 전체 개수) | 페이지를 한 번 열 때 한 번 |
 | `decision_saved` | 저장에 **성공**했을 때만("지금 사요" 자동 저장, "기다려요" 저장 버튼) | `verdict`(`buy`/`wait`) | 같은 `decision_id`·`verdict`는 한 번 |
-| `helpful_answered` | 도움이 됐나요 응답 — **UI 미구현, 출시 후 구현**. 보내는 함수만 준비됨 | `answer`(`yes`/`unsure`/`no`), `verdict` | 답을 바꿀 수 있으면 **`decision_id`의 마지막 이벤트를 최종 답으로 본다** |
+| `helpful_answered` | 결과 아래 "이 결과, 도움이 됐나요?"에서 [도움됐어요]/[글쎄요]를 누름(새 상품 결과, 다시 판단 결과. `/saved`와 홈 예시에는 없음) | `answer`(`yes`/`no`), `verdict` | 같은 `decision_id`의 같은 `verdict`에는 한 번만 물어봄. 답을 바꿔 판정이 달라지면 **`decision_id`의 마지막 이벤트를 최종 답으로 본다** |
+| `home_viewed` | 홈이 처음 보일 때 (`is_sample: false`) | 없음 | 같은 탭에서 한 번 |
+| `cta_clicked` | 홈의 "살까 말까 묻기"를 누름 (`is_sample: false`) | 없음 | 연달아 누른 건 한 번 |
 | `saved_item_action` | 홈 목록 안 버튼·카드 클릭, 저장 결과 화면(`/saved`)의 버튼(신규 사양에 없는 기존 이벤트라 유지, 공통 속성만 추가). `view_result`는 카드의 상품 정보 부분을 눌러 저장된 결과 화면을 열 때(새 판단이 아니라 `decision_viewed`는 보내지 않음) | `action`(`view_shop`/`rejudge`/`dismiss`/`expand`/`view_result`), `verdict`(expand 제외), `is_return_visit` | 같은 `action`은 0.5초 안에 두 번 보내지 않음 |
 
 - 기존 `result_view`, `purchase_link_click`, `saved_list_open`은 위 이벤트로 대체했다.

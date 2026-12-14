@@ -10,6 +10,7 @@ import { judge, type Verdict } from "@/lib/verdict";
 import { loadSaved, removeSaved, saveItem } from "@/lib/saved";
 import { BuyLink } from "./BuyLink";
 import { DecisionCard } from "./DecisionCard";
+import { HelpfulRow } from "./HelpfulRow";
 import { mallLabel } from "@/lib/search";
 import { goHome } from "@/lib/nav";
 import { queueToast } from "@/lib/toast";
@@ -93,6 +94,8 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
         {verdict === "지금 사요" && bought && (
           <p className="mt-3 text-center text-sm text-sub">다시 볼 상품에 담았어요. 홈에서 볼 수 있어요</p>
         )}
+
+        <HelpfulRow key={verdict} verdict={verdict} decisionId={decisionId} rejudge={rejudge} />
 
       </div>
 
