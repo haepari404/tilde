@@ -7,6 +7,7 @@ import { guessKind } from "@/lib/kind";
 import { answersOf, loadSaved, removeSaved, saveItem } from "@/lib/saved";
 import { mallLabel } from "@/lib/search";
 import type { SavedItem } from "@/lib/types";
+import { VERDICT_LABEL } from "@/lib/verdict";
 import { clearFromHome } from "@/lib/nav";
 import { takeUndo } from "@/lib/undo";
 import { isReturnVisit } from "@/lib/visit";
@@ -89,10 +90,10 @@ export function SavedList() {
                   </p>
                   <p className="text-sm font-bold">
                     {item.verdict === "buy" ? (
-                      "지금 사요"
+                      VERDICT_LABEL["지금 사요"]
                     ) : (
                       <>
-                        기다려요
+                        기다리는 중
                         {item.targetPrice !== undefined && (
                           <>
                             {" · 목표 "}

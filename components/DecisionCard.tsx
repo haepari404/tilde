@@ -1,7 +1,7 @@
 import { formatPrice } from "@/lib/format";
 import { guessKind } from "@/lib/kind";
 import type { Mall } from "@/lib/types";
-import type { Verdict } from "@/lib/verdict";
+import { VERDICT_LABEL, type Verdict } from "@/lib/verdict";
 import { Silhouette } from "./HeroCollage";
 
 const STAMP: Record<Verdict, string> = {
@@ -33,9 +33,9 @@ export function DecisionCard({ verdict, reason, note, chips, item, badge, large 
       {badge && <span className="absolute top-3 right-3 rounded-md bg-soft px-1.5 py-0.5 text-[11px] font-bold text-sub">{badge}</span>}
       <div className={`inline-block -rotate-3 rounded-xl p-0.5 ${large ? "border-4" : "border-[3px]"} ${STAMP[verdict]}`}>
         <Stamp
-          className={`rounded-lg border-2 border-dashed border-current font-black whitespace-nowrap ${large ? "px-3.5 py-1.5 text-2xl" : "px-2.5 py-1 text-lg"}`}
+          className={`rounded-lg border-2 border-dashed border-current font-black whitespace-nowrap ${large ? "px-3.5 py-1.5 text-xl" : "px-2.5 py-1 text-base"}`}
         >
-          {verdict}
+          {VERDICT_LABEL[verdict]}
         </Stamp>
       </div>
       <p className="mt-3 text-lg leading-snug font-bold text-ink">{reason}</p>
