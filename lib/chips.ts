@@ -10,6 +10,9 @@ const LABELS: { [K in keyof Answers]: Record<Answers[K], string> } = {
 
 export const answerLabels = (a: Answers) => [LABELS.when[a.when], LABELS.similar[a.similar], LABELS.price[a.price]];
 
+/** 기다려요 결과의 세일 시기 한 줄. 날짜나 행사 이름은 틀릴 수 있어서 쓰지 않는다 */
+export const SALE_TIP = "옷은 보통 시즌이 끝날 무렵 할인이 커져요";
+
 /** answerLabels와 같은 순서(when, similar, price)로, 판정을 결정한 답의 칩에 true */
 export const highlightOf = (keys: (keyof Answers)[]) => (["when", "similar", "price"] as const).map((k) => keys.includes(k));
 

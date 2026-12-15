@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { trackDecisionSaved, trackDecisionViewed, trackResultAction } from "@/lib/analytics";
-import { answerLabels, highlightOf, waitNote } from "@/lib/chips";
+import { answerLabels, highlightOf, SALE_TIP, waitNote } from "@/lib/chips";
 import { DEFAULT_PERCENT, discountTarget, nearestPercent } from "@/lib/target";
 import type { Answers, Item } from "@/lib/types";
 import { judge, type Verdict } from "@/lib/verdict";
@@ -71,6 +71,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           verdict={verdict}
           reason={verdict === "안 사도 돼요" ? `${reason}. ${item.mall === "기타" ? "저장해둔 곳에서" : `${item.mall} 찜에서`} 지워도 괜찮아요` : reason}
           note={verdict === "기다려요" ? waitNote(target) : undefined}
+          tip={verdict === "기다려요" ? SALE_TIP : undefined}
           chips={answerLabels(answers)}
           highlight={highlightOf(keys)}
           item={item}
@@ -116,6 +117,17 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           >
             {saved === "yes" ? "저장했어요" : "목표가로 저장하기"}
           </button>
+        )}
+        {verdict === "기다려요" && (
+          <div className="text-center">
+            <BuyLink
+              name={item.name}
+              mall={item.mall}
+              onClick={() => act("shop")}
+              label={`${mallLabel(item.mall)}에서 지금 가격 보기`}
+              className="inline-block py-3 text-sm text-sub underline"
+            />
+          </div>
         )}
         {verdict === "안 사도 돼요" ? (
           <>

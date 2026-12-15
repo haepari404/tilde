@@ -15,6 +15,8 @@ type Props = {
   reason: string;
   /** 판정 문장 아래의 짧은 안내 (기다려요의 목표가 설명) */
   note?: string;
+  /** 안내 아래의 더 작은 한 줄 (기다려요의 세일 시기) */
+  tip?: string;
   chips: string[];
   /** 칩과 같은 순서. true인 칩은 판정을 결정한 답이라 강조한다 */
   highlight?: boolean[];
@@ -28,7 +30,7 @@ type Props = {
 };
 
 /** 홈 예시 카드와 결과 화면이 같이 쓰는 카드. 도장 → 판정 문장 → 내 답 칩 → 상품 줄(작은 썸네일) 순서 */
-export function DecisionCard({ verdict, reason, note, chips, highlight, item, badge, large = false, heading = false }: Props) {
+export function DecisionCard({ verdict, reason, note, tip, chips, highlight, item, badge, large = false, heading = false }: Props) {
   const Stamp = heading ? "h1" : "p";
   return (
     <div className="relative rounded-2xl border border-line p-4">
@@ -42,6 +44,7 @@ export function DecisionCard({ verdict, reason, note, chips, highlight, item, ba
       </div>
       <p className="mt-3 text-lg leading-snug font-bold text-ink">{reason}</p>
       {note && <p className="mt-1.5 text-sm text-sub">{note}</p>}
+      {tip && <p className="mt-1 text-xs text-sub">{tip}</p>}
       <ul aria-label="내가 고른 답" className="mt-3 flex flex-wrap gap-1.5">
         {chips.map((chip, i) => (
           <li key={chip} className={`rounded-full px-2.5 py-1 text-xs font-bold ${highlight?.[i] ? "bg-brand/10 text-[#AD2758]" : "bg-soft text-ink"}`}>

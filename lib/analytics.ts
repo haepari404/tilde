@@ -154,8 +154,9 @@ export const trackCtaClicked = () => {
 
 // 홈 목록 안 버튼 (신규 사양에 없는 기존 이벤트라 그대로 두고 공통 속성만 붙인다)
 export type SavedAction = "view_shop" | "rejudge" | "dismiss" | "expand" | "view_result" | "undo_dismiss";
-export const trackSavedItemAction = (action: SavedAction, isReturnVisit: boolean, verdict?: SavedVerdict) => {
+/** isDue: "다시 물어볼 때예요" 배지가 붙은 상품의 다시 판단에만 is_due: true를 보낸다 */
+export const trackSavedItemAction = (action: SavedAction, isReturnVisit: boolean, verdict?: SavedVerdict, isDue?: boolean) => {
   if (notDoubleTap(`saved-item|${action}`, 500)) {
-    track("saved_item_action", { isSample: false }, { action, is_return_visit: isReturnVisit, ...(verdict && { verdict }) });
+    track("saved_item_action", { isSample: false }, { action, is_return_visit: isReturnVisit, ...(verdict && { verdict }), ...(isDue && { is_due: true }) });
   }
 };

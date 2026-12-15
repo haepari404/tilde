@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { trackSavedItemAction, type SavedAction } from "@/lib/analytics";
+import { isDue } from "@/lib/due";
 import { loadSaved, removeSaved } from "@/lib/saved";
 import { savedCard } from "@/lib/recheck";
 import { goHome } from "@/lib/nav";
@@ -25,7 +26,8 @@ export function SavedResult() {
   }, [id]);
 
   const card = item ? savedCard(item) : null;
-  const act = (action: SavedAction) => item && trackSavedItemAction(action, isReturnVisit(), item.verdict);
+  const act = (action: SavedAction) =>
+    item && trackSavedItemAction(action, isReturnVisit(), item.verdict, action === "rejudge" && isDue(item, Date.now()));
 
   return (
     <>
@@ -54,6 +56,7 @@ export function SavedResult() {
               verdict={card.verdict}
               reason={card.reason}
               note={card.note}
+              tip={card.tip}
               chips={card.chips}
               highlight={card.highlight}
               item={item}

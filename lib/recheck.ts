@@ -1,12 +1,12 @@
 // 다시 판단하기(질문 1개)의 결과를 만든다. 화면 없이 테스트할 수 있게 순수 함수로 둔다
-import { answerLabels, highlightOf, waitNote } from "./chips.ts";
+import { answerLabels, highlightOf, SALE_TIP, waitNote } from "./chips.ts";
 import { formatPrice } from "./format.ts";
 import { answersOf } from "./saved.ts";
 import type { Answers, SavedItem } from "./types.ts";
 import { judge, type Verdict } from "./verdict.ts";
 
 export type RecheckAnswer = "dropped" | "same";
-export type Card = { verdict: Verdict; reason: string; chips: string[]; highlight: boolean[]; note?: string };
+export type Card = { verdict: Verdict; reason: string; chips: string[]; highlight: boolean[]; note?: string; tip?: string };
 
 /** 목표가가 있는 기다려요이고 저장된 답이 온전하면 질문 1개로 다시 판단한다. 그 밖에는 질문 3개로 판단한다 */
 export const recheckable = (item: SavedItem): item is SavedItem & { targetPrice: number } =>
@@ -34,7 +34,7 @@ export function recheckCard(item: SavedItem & { targetPrice: number }, answer: R
       highlight: [false, false, true],
     };
   }
-  return { verdict: "기다려요", ...waitReason(answers), chips: answerLabels(answers), note: waitNote(item.targetPrice) };
+  return { verdict: "기다려요", ...waitReason(answers), chips: answerLabels(answers), note: waitNote(item.targetPrice), tip: SALE_TIP };
 }
 
 /** 다시 판단 뒤에 저장할 값. 내려갔어요는 지금 사요로 바꾸고, 그대로예요는 목표가를 두고 시각만 갱신한다 */
@@ -59,6 +59,7 @@ export function savedCard(item: SavedItem): Card | null {
       ...waitReason(answers),
       chips,
       note: item.targetPrice !== undefined ? waitNote(item.targetPrice) : undefined,
+      tip: SALE_TIP,
     };
   }
   const { verdict, reason, keys } = judge(answers);

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trackSavedItemAction, trackSavedListViewed, type SavedAction } from "@/lib/analytics";
+import { isDue } from "@/lib/due";
 import { formatPrice } from "@/lib/format";
 import { guessKind } from "@/lib/kind";
 import { answersOf, loadSaved, removeSaved, saveItem } from "@/lib/saved";
@@ -21,6 +22,7 @@ const VISIBLE = 3;
 export function SavedList() {
   const [items, setItems] = useState<SavedItem[]>([]);
   const [expanded, setExpanded] = useState(false);
+  const [now, setNow] = useState(0); // 목록을 연 시각. 배지는 열었을 때만 판단한다
   const [removed, setRemoved] = useState<SavedItem | null>(null); // 마지막으로 뺀 것 하나만 되돌릴 수 있다
   const expireUndo = useCallback(() => setRemoved(null), []);
   const ref = useRef<HTMLElement>(null);
@@ -30,6 +32,7 @@ export function SavedList() {
   useEffect(() => {
     isReturnVisit();
     clearFromHome(); // 홈에 도착했으니 "홈에서 왔다" 표시를 지운다
+    setNow(Date.now());
     setItems(loadSaved());
     const fromResult = takeUndo(); // 저장된 결과 화면에서 빼고 온 경우
     if (fromResult) setRemoved(fromResult);
@@ -56,7 +59,8 @@ export function SavedList() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count]);
 
-  const act = (action: SavedAction, item?: SavedItem) => trackSavedItemAction(action, isReturnVisit(), item?.verdict);
+  const act = (action: SavedAction, item?: SavedItem) =>
+    trackSavedItemAction(action, isReturnVisit(), item?.verdict, action === "rejudge" && !!item && isDue(item, now));
 
   function undo(item: SavedItem) {
     act("undo_dismiss", item);
@@ -88,21 +92,26 @@ export function SavedList() {
                   <p className="text-sm text-sub">
                     {item.mall} · {formatPrice(item.price)}
                   </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <p className="text-sm font-bold">
-                    {item.verdict === "buy" ? (
-                      VERDICT_LABEL["지금 사요"]
-                    ) : (
-                      <>
-                        기다리는 중
-                        {item.targetPrice !== undefined && (
-                          <>
-                            {" · 목표 "}
-                            <span className="text-brand">{formatPrice(item.targetPrice)}</span>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </p>
+                      {item.verdict === "buy" ? (
+                        VERDICT_LABEL["지금 사요"]
+                      ) : (
+                        <>
+                          기다리는 중
+                          {item.targetPrice !== undefined && (
+                            <>
+                              {" · 목표 "}
+                              <span className="text-brand">{formatPrice(item.targetPrice)}</span>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </p>
+                  {isDue(item, now) && (
+                    <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-bold text-[#AD2758]">다시 물어볼 때예요</span>
+                  )}
+                </div>
                 </div>
                 <span aria-hidden className="self-center text-xl text-sub">
                   ›
