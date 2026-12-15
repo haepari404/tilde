@@ -107,6 +107,11 @@ export function TryFlow() {
 
       {!recheck && question && (
         <div className="px-5 pt-2">
+          {/* 홈의 그래픽(배경 마젠타 + 크림 실루엣)을 작게. 자르지 않고 가운데에 두고, 남는 좌우는 같은 마젠타. 장식이다 */}
+          <div aria-hidden="true" className="-mx-5 mb-4 h-[120px] bg-[#AD2758]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero-top.svg" alt="" className="h-full w-full object-contain" />
+          </div>
           {item && (
             <div className="mb-4 flex items-center gap-3 rounded-xl bg-soft p-2">
               <Silhouette kind={guessKind(item.name)} className="h-10 w-9 shrink-0 rounded-lg" />
