@@ -34,12 +34,14 @@ export function HelpfulRow({ verdict, decisionId, rejudge }: { verdict: Verdict;
       ) : (
         <>
           <p>이 결과, 도움이 됐나요?</p>
-          <button type="button" className={buttonClass} onClick={() => answer("yes")}>
-            도움됐어요
-          </button>
-          <button type="button" className={buttonClass} onClick={() => answer("no")}>
-            글쎄요
-          </button>
+          <div className="flex gap-x-3">
+            <button type="button" className={buttonClass} onClick={() => answer("yes")}>
+              도움됐어요
+            </button>
+            <button type="button" className={buttonClass} onClick={() => answer("no")}>
+              저는 다르게 할래요
+            </button>
+          </div>
         </>
       )}
     </div>
