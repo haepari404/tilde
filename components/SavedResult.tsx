@@ -6,6 +6,7 @@ import { trackSavedItemAction, type SavedAction } from "@/lib/analytics";
 import { loadSaved, removeSaved } from "@/lib/saved";
 import { savedCard } from "@/lib/recheck";
 import { goHome } from "@/lib/nav";
+import { queueUndo } from "@/lib/undo";
 import { mallLabel } from "@/lib/search";
 import type { SavedItem } from "@/lib/types";
 import { isReturnVisit } from "@/lib/visit";
@@ -91,11 +92,11 @@ export function SavedResult() {
                 className="py-3 text-sm text-sub underline"
                 onClick={() => {
                   act("dismiss");
-                  removeSaved(item.id);
+                  if (removeSaved(item.id)) queueUndo(item); // 토스트는 홈에 도착한 뒤에 뜬다
                   goHome(router);
                 }}
               >
-                그만 볼래요
+                목록에서 빼기
               </button>
             </div>
           </BottomBar>
