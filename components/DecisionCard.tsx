@@ -44,7 +44,7 @@ export function DecisionCard({ verdict, reason, note, chips, highlight, item, ba
       {note && <p className="mt-1.5 text-sm text-sub">{note}</p>}
       <ul aria-label="내가 고른 답" className="mt-3 flex flex-wrap gap-1.5">
         {chips.map((chip, i) => (
-          <li key={chip} className={`rounded-full px-2.5 py-1 text-xs font-bold ${highlight?.[i] ? "bg-brand/10 text-brand" : "bg-soft text-ink"}`}>
+          <li key={chip} className={`rounded-full px-2.5 py-1 text-xs font-bold ${highlight?.[i] ? "bg-brand/10 text-[#AD2758]" : "bg-soft text-ink"}`}>
             {chip}
           </li>
         ))}

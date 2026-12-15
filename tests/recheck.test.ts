@@ -29,7 +29,7 @@ test("내려갔어요: 지금 사요, 목표가를 말하는 문장, 칩에 마�
 test("그대로예요: 기다려요 유지, 목표가 그대로, 저장 시각만 갱신, 알림·자동 판정 말 없음", () => {
   const card = recheckCard(target, "same");
   assert.equal(card.verdict, "기다려요");
-  assert.equal(card.note, "90,000원 이하로 내려가면 사요. 가격은 직접 확인해 주세요");
+  assert.equal(card.note, "90,000원 이하로 내려가면 그때 사도 괜찮아요. 가격은 직접 확인해 주세요");
   assert.deepEqual(card.chips, ["이번 시즌에 잘 쓸 것 같아요", "비슷한 게 없어요", "가격이 좀 비싸요"]);
   assert.ok(![card.reason, card.note].join(" ").match(/알림|자동|알려/));
   const saved = recheckSaved(target, "same", 99);
@@ -58,7 +58,7 @@ test("예전에 '기다려요'로 저장한 상품은 규칙이 바뀌어도 저
     const old = { ...target, answers: { when: "이번 주", similar: "없어요", price } as never };
     for (const card of [savedCard(old)!, recheckCard(old, "same")]) {
       assert.equal(card.verdict, "기다려요");
-      assert.equal(card.reason, "바로 쓸 데는 있지만 가격이 부담되니, 조금 더 지켜봐요");
+      assert.equal(card.reason, "쓸 데는 분명하지만 가격이 걸려요. 목표가까지 기다려 봐요");
     }
   }
 });

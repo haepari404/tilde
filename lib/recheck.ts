@@ -20,7 +20,7 @@ const waitReason = (answers: Answers) => {
   const { verdict, reason, keys } = judge(answers);
   return verdict === "기다려요"
     ? { reason, highlight: highlightOf(keys) }
-    : { reason: "바로 쓸 데는 있지만 가격이 부담되니, 조금 더 지켜봐요", highlight: highlightOf(["price"]) };
+    : { reason: "쓸 데는 분명하지만 가격이 걸려요. 목표가까지 기다려 봐요", highlight: highlightOf(["price"]) };
 };
 
 /** 결과 카드에 보여줄 내용 */
