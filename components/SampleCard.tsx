@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { trackDecisionViewed } from "@/lib/analytics";
-import { answerLabels } from "@/lib/chips";
+import { answerLabels, highlightOf } from "@/lib/chips";
 import type { Answers } from "@/lib/types";
 import { judge } from "@/lib/verdict";
 import { DecisionCard } from "./DecisionCard";
@@ -12,7 +12,7 @@ const SAMPLE = { name: "울 블렌드 크롭 가디건", mall: "무신사", pric
 const ANSWERS: Answers = { when: "이번 주", similar: "없어요", price: "괜찮아요" };
 
 export function SampleCard() {
-  const { verdict, reason } = judge(ANSWERS);
+  const { verdict, reason, keys } = judge(ANSWERS);
 
   useEffect(() => {
     trackDecisionViewed(verdict, "sample"); // 예시 카드를 봄 (is_sample=true, 페이지를 한 번 열 때 한 번)
@@ -22,7 +22,7 @@ export function SampleCard() {
     <section className="px-5 pb-6 pt-1">
       <h2 className="text-lg font-extrabold">이렇게 정해 줘요</h2>
       <div className="mt-3">
-        <DecisionCard verdict={verdict} reason={reason} chips={answerLabels(ANSWERS)} item={SAMPLE} badge="예시" />
+        <DecisionCard verdict={verdict} reason={reason} chips={answerLabels(ANSWERS)} highlight={highlightOf(keys)} item={SAMPLE} badge="예시" />
       </div>
     </section>
   );

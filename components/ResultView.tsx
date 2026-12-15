@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { trackDecisionSaved, trackDecisionViewed, trackResultAction } from "@/lib/analytics";
-import { answerLabels, waitNote } from "@/lib/chips";
+import { answerLabels, highlightOf, waitNote } from "@/lib/chips";
 import { DEFAULT_PERCENT, discountTarget, nearestPercent } from "@/lib/target";
 import type { Answers, Item } from "@/lib/types";
 import { judge, type Verdict } from "@/lib/verdict";
@@ -25,7 +25,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
   });
   const target = discountTarget(item.price, percent);
   const savings = item.price - target;
-  const { verdict, reason } = judge(answers);
+  const { verdict, reason, keys } = judge(answers);
   const [saved, setSaved] = useState<"no" | "yes" | "failed">("no");
   const [bought, setBought] = useState(false);
 
@@ -72,6 +72,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           reason={verdict === "안 사도 돼요" ? `${reason}. ${item.mall === "기타" ? "저장해둔 곳에서" : `${item.mall} 찜에서`} 지워도 괜찮아요` : reason}
           note={verdict === "기다려요" ? waitNote(target) : undefined}
           chips={answerLabels(answers)}
+          highlight={highlightOf(keys)}
           item={item}
         />
 

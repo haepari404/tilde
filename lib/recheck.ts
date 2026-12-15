@@ -1,12 +1,12 @@
 // 다시 판단하기(질문 1개)의 결과를 만든다. 화면 없이 테스트할 수 있게 순수 함수로 둔다
-import { answerLabels, waitNote } from "./chips.ts";
+import { answerLabels, highlightOf, waitNote } from "./chips.ts";
 import { formatPrice } from "./format.ts";
 import { answersOf } from "./saved.ts";
 import type { Answers, SavedItem } from "./types.ts";
 import { judge, type Verdict } from "./verdict.ts";
 
 export type RecheckAnswer = "dropped" | "same";
-export type Card = { verdict: Verdict; reason: string; chips: string[]; note?: string };
+export type Card = { verdict: Verdict; reason: string; chips: string[]; highlight: boolean[]; note?: string };
 
 /** 목표가가 있는 기다려요이고 저장된 답이 온전하면 질문 1개로 다시 판단한다. 그 밖에는 질문 3개로 판단한다 */
 export const recheckable = (item: SavedItem): item is SavedItem & { targetPrice: number } =>
@@ -17,8 +17,10 @@ export const recheckable = (item: SavedItem): item is SavedItem & { targetPrice:
  * 지금 규칙으로는 "지금 사요"라서, 저장한 결론에 맞는 예전 문장을 보여준다
  */
 const waitReason = (answers: Answers) => {
-  const { verdict, reason } = judge(answers);
-  return verdict === "기다려요" ? reason : "바로 쓸 데는 있지만 가격이 부담되니, 조금 더 지켜봐요";
+  const { verdict, reason, keys } = judge(answers);
+  return verdict === "기다려요"
+    ? { reason, highlight: highlightOf(keys) }
+    : { reason: "바로 쓸 데는 있지만 가격이 부담되니, 조금 더 지켜봐요", highlight: highlightOf(["price"]) };
 };
 
 /** 결과 카드에 보여줄 내용 */
@@ -29,9 +31,10 @@ export function recheckCard(item: SavedItem & { targetPrice: number }, answer: R
       verdict: "지금 사요",
       reason: `목표가 ${formatPrice(item.targetPrice)}보다 싸졌어요`,
       chips: [...answerLabels(answers).slice(0, 2), "목표가 이하로 내려갔어요"],
+      highlight: [false, false, true],
     };
   }
-  return { verdict: "기다려요", reason: waitReason(answers), chips: answerLabels(answers), note: waitNote(item.targetPrice) };
+  return { verdict: "기다려요", ...waitReason(answers), chips: answerLabels(answers), note: waitNote(item.targetPrice) };
 }
 
 /** 다시 판단 뒤에 저장할 값. 내려갔어요는 지금 사요로 바꾸고, 그대로예요는 목표가를 두고 시각만 갱신한다 */
@@ -53,10 +56,11 @@ export function savedCard(item: SavedItem): Card | null {
     // 저장한 결론을 그대로 보여준다. 규칙이 바뀌어도 목록과 결과 화면이 어긋나지 않는다
     return {
       verdict: "기다려요",
-      reason: waitReason(answers),
+      ...waitReason(answers),
       chips,
       note: item.targetPrice !== undefined ? waitNote(item.targetPrice) : undefined,
     };
   }
-  return { ...judge(answers), chips, note: undefined };
+  const { verdict, reason, keys } = judge(answers);
+  return { verdict, reason, chips, highlight: highlightOf(keys), note: undefined };
 }

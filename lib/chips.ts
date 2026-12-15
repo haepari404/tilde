@@ -10,5 +10,8 @@ const LABELS: { [K in keyof Answers]: Record<Answers[K], string> } = {
 
 export const answerLabels = (a: Answers) => [LABELS.when[a.when], LABELS.similar[a.similar], LABELS.price[a.price]];
 
+/** answerLabels와 같은 순서(when, similar, price)로, 판정을 결정한 답의 칩에 true */
+export const highlightOf = (keys: (keyof Answers)[]) => (["when", "similar", "price"] as const).map((k) => keys.includes(k));
+
 /** 기다려요 결과의 설명 한 줄. 알림이나 자동 판정이 있는 것처럼 보이는 말은 쓰지 않는다 */
 export const waitNote = (target: number) => `${formatPrice(target)} 이하로 내려가면 사요. 가격은 직접 확인해 주세요`;

@@ -20,6 +20,7 @@ test("내려갔어요: 지금 사요, 목표가를 말하는 문장, 칩에 마�
   const card = recheckCard(target, "dropped");
   assert.equal(card.verdict, "지금 사요");
   assert.equal(card.reason, "목표가 90,000원보다 싸졌어요");
+  assert.deepEqual(card.highlight, [false, false, true]); // 내려갔어요 칩만 강조
   assert.deepEqual(card.chips, ["이번 시즌에 잘 쓸 것 같아요", "비슷한 게 없어요", "목표가 이하로 내려갔어요"]);
   const saved = recheckSaved(target, "dropped", 99);
   assert.deepEqual([saved.verdict, saved.decidedAt, saved.droppedBelowTarget, saved.targetPrice], ["buy", 99, true, 90000]);

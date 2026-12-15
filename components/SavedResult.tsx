@@ -55,6 +55,7 @@ export function SavedResult() {
               reason={card.reason}
               note={card.note}
               chips={card.chips}
+              highlight={card.highlight}
               item={item}
             />
           </div>

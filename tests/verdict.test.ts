@@ -44,8 +44,33 @@ test("12가지 조합 모두 이유 문장이 있고, 길이·표현 기준을 �
 
 test("문장 예시: 지금 사요 / 기다려요 / 안 사도 돼요", () => {
   const a = (when: string, similar: string, price: string) => ({ when, similar, price }) as Answers;
-  assert.equal(judge(a("이번 주", "없어요", "괜찮아요")).reason, "바로 쓸 데가 있고 겹치는 것도 없어요. 지금 사도 괜찮아요");
-  assert.equal(judge(a("언젠가", "없어요", "괜찮아요")).reason, "자꾸 눈에 밟히지만 급하진 않아요. 조금 더 지켜봐요");
-  assert.equal(judge(a("언젠가", "비슷한 게 있어요", "괜찮아요")).reason, "비슷한 게 이미 있으니 이번엔 안 사도 돼요");
+  assert.equal(judge(a("이번 주", "없어요", "괜찮아요")).reason, "쓸 데가 있고 겹치지 않고 가격도 괜찮아요. 미룰 이유가 없어요");
+  assert.equal(judge(a("언젠가", "없어요", "괜찮아요")).reason, "필요해서보다 눈에 밟혀서라면, 며칠 두면 마음이 정리돼요");
+  assert.equal(judge(a("언젠가", "비슷한 게 있어요", "괜찮아요")).reason, "급하지 않고 비슷한 것도 있으니, 없어도 아쉽지 않을 거예요");
   assert.equal(judge(a("이번 주", "없어요", "좀 비싸요")).reason, "바로 쓸 거라면, 기다리는 동안 못 쓰는 게 더 아까워요");
+});
+
+test("12가지 조합 모두 이유와 결정 키가 있고, 키가 그 조합의 답과 맞는다", () => {
+  // 언제 / 비슷한 것 / 가격 → 판정을 결정한 질문
+  const KEYS: Record<string, string> = {
+    "이번 주/없어요/괜찮아요": "",
+    "이번 주/없어요/좀 비싸요": "when,similar",
+    "이번 주/비슷한 게 있어요/괜찮아요": "similar",
+    "이번 주/비슷한 게 있어요/좀 비싸요": "similar,price",
+    "이번 시즌/없어요/괜찮아요": "",
+    "이번 시즌/없어요/좀 비싸요": "price",
+    "이번 시즌/비슷한 게 있어요/괜찮아요": "similar",
+    "이번 시즌/비슷한 게 있어요/좀 비싸요": "similar,price",
+    "언젠가/없어요/괜찮아요": "when",
+    "언젠가/없어요/좀 비싸요": "when,price",
+    "언젠가/비슷한 게 있어요/괜찮아요": "when,similar",
+    "언젠가/비슷한 게 있어요/좀 비싸요": "when,similar",
+  };
+  assert.equal(Object.keys(KEYS).length, 12);
+  for (const [combo, expected] of Object.entries(KEYS)) {
+    const [when, similar, price] = combo.split("/");
+    const { reason, keys } = judge({ when, similar, price } as Answers);
+    assert.ok(reason, combo);
+    assert.equal(keys.join(","), expected, combo);
+  }
 });
