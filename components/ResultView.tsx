@@ -71,7 +71,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           verdict={verdict}
           reason={verdict === "안 사도 돼요" ? `${reason}. ${item.mall === "기타" ? "저장해둔 곳에서" : `${item.mall} 찜에서`} 지워도 괜찮아요` : reason}
           note={verdict === "기다려요" ? waitNote(target) : undefined}
-          chips={answerLabels(answers).filter((_, i) => !(verdict === "안 사도 돼요" && i === 2 && answers.price === "세일 기다리는 중"))}
+          chips={answerLabels(answers)}
           item={item}
         />
 

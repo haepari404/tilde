@@ -50,7 +50,9 @@ export const removeSaved = (id: string) => write(loadSaved().filter((s) => s.id 
 
 /** 저장된 답이 모두 올바르면 돌려준다. 아주 예전 값처럼 답이 없으면 null (결과를 다시 만들 수 없다) */
 export function answersOf(item: SavedItem): Answers | null {
-  const answers = item.answers as Partial<Record<string, string>> | undefined;
-  if (!answers) return null;
-  return QUESTIONS.every((q) => (q.options as readonly string[]).includes(answers[q.key] ?? "")) ? item.answers : null;
+  const stored = item.answers as Partial<Record<string, string>> | undefined;
+  if (!stored) return null;
+  // 없어진 선택지 "세일 기다리는 중"으로 저장한 값은 "좀 비싸요"로 읽는다
+  const answers = stored.price === "세일 기다리는 중" ? { ...stored, price: "좀 비싸요" } : stored;
+  return QUESTIONS.every((q) => (q.options as readonly string[]).includes(answers[q.key] ?? "")) ? (answers as Answers) : null;
 }

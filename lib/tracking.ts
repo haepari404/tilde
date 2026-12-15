@@ -19,7 +19,7 @@ export function priceRange(price: number) {
 const ANSWER: { [K in keyof Answers]: Record<Answers[K], string> } = {
   when: { "이번 주": "now", "이번 시즌": "season", 언젠가: "someday" },
   similar: { 없어요: "none", "비슷한 게 있어요": "has_similar" },
-  price: { 괜찮아요: "ok", "세일 기다리는 중": "wait_sale", "좀 비싸요": "pricey" },
+  price: { 괜찮아요: "ok", "좀 비싸요": "pricey" },
 };
 export const answerCode = <K extends keyof Answers>(key: K, answer: Answers[K]) => ANSWER[key][answer];
 

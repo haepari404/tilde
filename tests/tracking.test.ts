@@ -12,7 +12,7 @@ test("쇼핑몰은 정해진 식별값, 가격은 구간으로만", () => {
 test("질문 답과 결론은 영문 값으로", () => {
   assert.equal(answerCode("when", "언젠가"), "someday");
   assert.equal(answerCode("similar", "비슷한 게 있어요"), "has_similar");
-  assert.equal(answerCode("price", "세일 기다리는 중"), "wait_sale");
+  assert.deepEqual([answerCode("price", "괜찮아요"), answerCode("price", "좀 비싸요")], ["ok", "pricey"]);
   assert.deepEqual((["지금 사요", "기다려요", "안 사도 돼요"] as const).map(verdictCode), ["buy", "wait", "skip"]);
 });
 

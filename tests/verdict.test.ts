@@ -3,18 +3,18 @@ import { test } from "node:test";
 import { QUESTIONS, type Answers } from "../lib/types.ts";
 import { judge } from "../lib/verdict.ts";
 
-// 행: 언제 / 비슷한 것, 열: 괜찮아요, 세일 기다리는 중, 좀 비싸요  (B=지금 사요, W=기다려요, N=안 사도 돼요)
+// 행: 언제 / 비슷한 것, 열: 괜찮아요, 좀 비싸요  (B=지금 사요, W=기다려요, N=안 사도 돼요)
 const TABLE: Record<string, string> = {
-  "이번 주/없어요": "BWW",
-  "이번 주/비슷한 게 있어요": "WWW",
-  "이번 시즌/없어요": "BWW",
-  "이번 시즌/비슷한 게 있어요": "WWW",
-  "언젠가/없어요": "WWW",
-  "언젠가/비슷한 게 있어요": "NNN",
+  "이번 주/없어요": "BB",
+  "이번 주/비슷한 게 있어요": "WW",
+  "이번 시즌/없어요": "BW",
+  "이번 시즌/비슷한 게 있어요": "WW",
+  "언젠가/없어요": "WW",
+  "언젠가/비슷한 게 있어요": "NN",
 };
 const CODE = { "지금 사요": "B", 기다려요: "W", "안 사도 돼요": "N" };
 
-test("18가지 답 조합의 결론", () => {
+test("12가지 답 조합의 결론", () => {
   const [when, similar, price] = QUESTIONS;
   for (const w of when.options) {
     for (const s of similar.options) {
@@ -26,7 +26,7 @@ test("18가지 답 조합의 결론", () => {
   }
 });
 
-test("18가지 조합 모두 이유 문장이 있고, 길이·표현 기준을 지킨다", () => {
+test("12가지 조합 모두 이유 문장이 있고, 길이·표현 기준을 지킨다", () => {
   const [when, similar, price] = QUESTIONS;
   let count = 0;
   for (const w of when.options) for (const s2 of similar.options) for (const p of price.options) {
@@ -39,12 +39,13 @@ test("18가지 조합 모두 이유 문장이 있고, 길이·표현 기준을 �
     assert.ok(!/\d|원|후회|만족/.test(reason), `가격·단정 표현 금지: ${label}`);
     count++;
   }
-  assert.equal(count, 18);
+  assert.equal(count, 12);
 });
 
 test("문장 예시: 지금 사요 / 기다려요 / 안 사도 돼요", () => {
   const a = (when: string, similar: string, price: string) => ({ when, similar, price }) as Answers;
   assert.equal(judge(a("이번 주", "없어요", "괜찮아요")).reason, "바로 쓸 데가 있고 겹치는 것도 없어요. 지금 사도 괜찮아요");
   assert.equal(judge(a("언젠가", "없어요", "괜찮아요")).reason, "자꾸 눈에 밟히지만 급하진 않아요. 조금 더 지켜봐요");
-  assert.equal(judge(a("언젠가", "비슷한 게 있어요", "세일 기다리는 중")).reason, "비슷한 게 이미 있으니 이번엔 안 사도 돼요");
+  assert.equal(judge(a("언젠가", "비슷한 게 있어요", "괜찮아요")).reason, "비슷한 게 이미 있으니 이번엔 안 사도 돼요");
+  assert.equal(judge(a("이번 주", "없어요", "좀 비싸요")).reason, "바로 쓸 거라면, 기다리는 동안 못 쓰는 게 더 아까워요");
 });

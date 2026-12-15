@@ -5,7 +5,7 @@ import { WHEN_TEXT, type Answers } from "./types.ts";
 const LABELS: { [K in keyof Answers]: Record<Answers[K], string> } = {
   when: WHEN_TEXT,
   similar: { 없어요: "비슷한 게 없어요", "비슷한 게 있어요": "비슷한 게 있어요" },
-  price: { 괜찮아요: "가격은 적당해요", "세일 기다리는 중": "세일을 기다리는 중이에요", "좀 비싸요": "가격이 좀 비싸요" },
+  price: { 괜찮아요: "가격은 적당해요", "좀 비싸요": "가격이 좀 비싸요" },
 };
 
 export const answerLabels = (a: Answers) => [LABELS.when[a.when], LABELS.similar[a.similar], LABELS.price[a.price]];

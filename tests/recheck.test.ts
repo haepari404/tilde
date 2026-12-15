@@ -51,3 +51,13 @@ test("is_rejudge는 다시 판단 흐름에서만 true로 붙고, 첫 흐름에�
   assert.deepEqual(rejudgeProps(undefined), {});
   assert.deepEqual([recheckCode("dropped"), recheckCode("same"), recheckCode("check")], ["price_dropped", "price_same", "check_shop"]);
 });
+
+test("예전에 '기다려요'로 저장한 상품은 규칙이 바뀌어도 저장 결과와 다시 판단에서 기다려요로 보인다", () => {
+  for (const price of ["세일 기다리는 중", "좀 비싸요"]) {
+    const old = { ...target, answers: { when: "이번 주", similar: "없어요", price } as never };
+    for (const card of [savedCard(old)!, recheckCard(old, "same")]) {
+      assert.equal(card.verdict, "기다려요");
+      assert.equal(card.reason, "바로 쓸 데는 있지만 가격이 부담되니, 조금 더 지켜봐요");
+    }
+  }
+});

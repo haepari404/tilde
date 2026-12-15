@@ -2,7 +2,7 @@
 import { answerLabels, waitNote } from "./chips.ts";
 import { formatPrice } from "./format.ts";
 import { answersOf } from "./saved.ts";
-import type { SavedItem } from "./types.ts";
+import type { Answers, SavedItem } from "./types.ts";
 import { judge, type Verdict } from "./verdict.ts";
 
 export type RecheckAnswer = "dropped" | "same";
@@ -11,6 +11,15 @@ export type Card = { verdict: Verdict; reason: string; chips: string[]; note?: s
 /** 목표가가 있는 기다려요이고 저장된 답이 온전하면 질문 1개로 다시 판단한다. 그 밖에는 질문 3개로 판단한다 */
 export const recheckable = (item: SavedItem): item is SavedItem & { targetPrice: number } =>
   item.verdict === "wait" && typeof item.targetPrice === "number" && answersOf(item) !== null;
+
+/**
+ * "기다려요"로 저장한 상품의 이유 문장. 예전 규칙에서 저장한 상품(이번 주 + 없어요 + 좀 비싸요)은
+ * 지금 규칙으로는 "지금 사요"라서, 저장한 결론에 맞는 예전 문장을 보여준다
+ */
+const waitReason = (answers: Answers) => {
+  const { verdict, reason } = judge(answers);
+  return verdict === "기다려요" ? reason : "바로 쓸 데는 있지만 가격이 부담되니, 조금 더 지켜봐요";
+};
 
 /** 결과 카드에 보여줄 내용 */
 export function recheckCard(item: SavedItem & { targetPrice: number }, answer: RecheckAnswer): Card {
@@ -22,7 +31,7 @@ export function recheckCard(item: SavedItem & { targetPrice: number }, answer: R
       chips: [...answerLabels(answers).slice(0, 2), "목표가 이하로 내려갔어요"],
     };
   }
-  return { verdict: "기다려요", reason: judge(answers).reason, chips: answerLabels(answers), note: waitNote(item.targetPrice) };
+  return { verdict: "기다려요", reason: waitReason(answers), chips: answerLabels(answers), note: waitNote(item.targetPrice) };
 }
 
 /** 다시 판단 뒤에 저장할 값. 내려갔어요는 지금 사요로 바꾸고, 그대로예요는 목표가를 두고 시각만 갱신한다 */
@@ -39,11 +48,15 @@ export function savedCard(item: SavedItem): Card | null {
   if (item.verdict === "buy" && item.droppedBelowTarget && typeof item.targetPrice === "number") {
     return recheckCard({ ...item, targetPrice: item.targetPrice }, "dropped");
   }
-  const { verdict, reason } = judge(answers);
-  return {
-    verdict,
-    reason,
-    chips: answerLabels(answers),
-    note: item.verdict === "wait" && item.targetPrice !== undefined ? waitNote(item.targetPrice) : undefined,
-  };
+  const chips = answerLabels(answers);
+  if (item.verdict === "wait") {
+    // 저장한 결론을 그대로 보여준다. 규칙이 바뀌어도 목록과 결과 화면이 어긋나지 않는다
+    return {
+      verdict: "기다려요",
+      reason: waitReason(answers),
+      chips,
+      note: item.targetPrice !== undefined ? waitNote(item.targetPrice) : undefined,
+    };
+  }
+  return { ...judge(answers), chips, note: undefined };
 }

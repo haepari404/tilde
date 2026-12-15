@@ -33,3 +33,10 @@ test("저장된 답이 올바르면 결과를 다시 만들 수 있고, 답이 �
   assert.equal(answersOf(byId("none")), null);
   assert.equal(answersOf(byId("bad")), null);
 });
+
+test("없어진 '세일 기다리는 중'으로 저장한 상품은 '좀 비싸요'로 읽고, 답 없음이 되지 않는다", () => {
+  const answers = { when: "이번 시즌", similar: "없어요", price: "세일 기다리는 중" };
+  const [item] = parseSaved(JSON.stringify([{ id: "old", name: "니트", price: 59000, mall: "무신사", verdict: "wait", decidedAt: 1, answers }]));
+  assert.deepEqual(answersOf(item), { ...answers, price: "좀 비싸요" });
+  assert.equal(answerLabels(answersOf(item)!)[2], "가격이 좀 비싸요");
+});
