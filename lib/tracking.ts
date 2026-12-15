@@ -20,6 +20,7 @@ const ANSWER: { [K in keyof Answers]: Record<Answers[K], string> } = {
   when: { "이번 주": "now", "이번 시즌": "season", 언젠가: "someday" },
   similar: { 없어요: "none", "비슷한 게 있어요": "has_similar" },
   price: { 괜찮아요: "ok", "좀 비싸요": "pricey" },
+  sale: { "그래도 갖고 싶어요": "want", "세일이라 끌리는 거예요": "lured" },
 };
 export const answerCode = <K extends keyof Answers>(key: K, answer: Answers[K]) => ANSWER[key][answer];
 

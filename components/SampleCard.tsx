@@ -10,7 +10,7 @@ import { DecisionCard } from "./DecisionCard";
 
 // 가상의 예시. 결론과 이유는 실제 규칙(judge)에 이 답을 넣어 만든다
 const SAMPLE = { name: "울 블렌드 크롭 가디건", mall: "무신사", price: 59000 } as const;
-const ANSWERS: Answers = { when: "이번 시즌", similar: "없어요", price: "좀 비싸요" };
+const ANSWERS: Answers = { when: "이번 시즌", similar: "없어요", price: "좀 비싸요", sale: "그래도 갖고 싶어요" };
 
 export function SampleCard() {
   const { verdict, reason, keys } = judge(ANSWERS);

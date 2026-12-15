@@ -13,6 +13,7 @@ test("질문 답과 결론은 영문 값으로", () => {
   assert.equal(answerCode("when", "언젠가"), "someday");
   assert.equal(answerCode("similar", "비슷한 게 있어요"), "has_similar");
   assert.deepEqual([answerCode("price", "괜찮아요"), answerCode("price", "좀 비싸요")], ["ok", "pricey"]);
+  assert.deepEqual([answerCode("sale", "그래도 갖고 싶어요"), answerCode("sale", "세일이라 끌리는 거예요")], ["want", "lured"]);
   assert.deepEqual((["지금 사요", "기다려요", "안 사도 돼요"] as const).map(verdictCode), ["buy", "wait", "skip"]);
 });
 

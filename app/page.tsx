@@ -28,7 +28,7 @@ export default function Home() {
             <br />
             대신 정해 줄게요
           </h1>
-          <p className="mt-2 text-sm opacity-90">상품 하나, 질문 3개면 끝나요</p>
+          <p className="mt-2 text-sm opacity-90">상품 하나, 질문 4개면 끝나요</p>
         </div>
       </div>
       <div className="relative -mt-6 flex-1 rounded-t-3xl bg-white pt-5">

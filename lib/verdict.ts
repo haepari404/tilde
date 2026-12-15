@@ -7,12 +7,36 @@ type Result = { verdict: Verdict; reason: string; keys: Key[] };
 
 // 위에서부터 처음 맞는 규칙을 적용한다 (PRD 6장). "안 사도 돼요"는 이유가 분명한 첫 규칙뿐, 애매하면 "기다려요"
 // 이유 문장은 답을 다시 읽지 않고, 왜 그렇게 판단했는지의 원칙을 말한다. 가격·목표가는 화면의 다른 영역이 보여 주므로 넣지 않는다
-const RULES: (Result & { when: (a: Answers) => boolean })[] = [
+export const RULES: (Result & { when: (a: Answers) => boolean })[] = [
+  {
+    when: (a) => a.sale === "세일이라 끌리는 거예요" && a.similar === "비슷한 게 있어요",
+    verdict: "안 사도 돼요",
+    keys: ["similar", "sale"],
+    reason: "비슷한 게 있는데 세일이라 끌리는 거라면, 없어도 괜찮아요",
+  },
+  {
+    when: (a) => a.sale === "세일이라 끌리는 거예요" && a.when === "언젠가",
+    verdict: "안 사도 돼요",
+    keys: ["when", "sale"],
+    reason: "급하지 않은데 세일이라 끌린다면, 세일이 끝나면 마음도 식어요",
+  },
+  {
+    when: (a) => a.sale === "세일이라 끌리는 거예요" && a.when === "이번 시즌",
+    verdict: "기다려요",
+    keys: ["sale"],
+    reason: "세일 때문에 끌린다면, 다음 세일까지 기다려도 늦지 않아요",
+  },
   {
     when: (a) => a.when === "언젠가" && a.similar === "비슷한 게 있어요",
     verdict: "안 사도 돼요",
     keys: ["when", "similar"],
     reason: "급하지 않고 비슷한 것도 있으니, 없어도 아쉽지 않을 거예요",
+  },
+  {
+    when: (a) => a.when === "언젠가" && a.similar === "없어요" && a.price === "괜찮아요" && a.sale === "그래도 갖고 싶어요",
+    verdict: "지금 사요",
+    keys: ["when", "sale"],
+    reason: "오래 눈에 밟히고 세일이 없어도 갖고 싶다면, 진짜 마음이에요",
   },
   {
     when: (a) => a.similar === "비슷한 게 있어요" && a.price === "좀 비싸요",
@@ -33,12 +57,6 @@ const RULES: (Result & { when: (a: Answers) => boolean })[] = [
     reason: "바로 쓸 거라면, 기다리는 동안 못 쓰는 게 더 아까워요",
   },
   {
-    when: (a) => a.when === "언젠가",
-    verdict: "기다려요",
-    keys: ["when"],
-    reason: "필요해서보다 눈에 밟혀서라면, 며칠 두면 마음이 정리돼요",
-  },
-  {
     when: (a) => a.price === "좀 비싸요",
     verdict: "기다려요",
     keys: ["price"],
@@ -52,7 +70,7 @@ const RULES: (Result & { when: (a: Answers) => boolean })[] = [
   },
 ];
 
-const DEFAULT: Result = { verdict: "지금 사요", keys: [], reason: "쓸 데가 있고 겹치지 않고 가격도 괜찮아요. 미룰 이유가 없어요" };
+export const DEFAULT: Result = { verdict: "지금 사요", keys: [], reason: "쓸 데가 있고 겹치지 않고 가격도 괜찮아요. 미룰 이유가 없어요" };
 
 /** 화면에 보이는 판정 글자. 내부 값(Verdict)과 이벤트 값(buy/wait/skip)은 그대로 두고 말투만 바꾼다 */
 export const VERDICT_LABEL: Record<Verdict, string> = {

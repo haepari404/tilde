@@ -22,7 +22,7 @@ const item = (id: string, decidedAt: number): SavedItem => ({
   decidedAt,
   verdict: "wait",
   targetPrice: 50000,
-  answers: { when: "이번 시즌", similar: "없어요", price: "좀 비싸요" },
+  answers: { when: "이번 시즌", similar: "없어요", price: "좀 비싸요", sale: "그래도 갖고 싶어요" },
 });
 
 test("뺀 상품을 다시 저장하면 모든 값이 그대로이고 원래 자리로 돌아온다", () => {

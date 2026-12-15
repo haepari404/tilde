@@ -32,7 +32,7 @@ export function TryFlow() {
   const submittedAs = useRef("");
   // 목록의 "다시 판단하기"로 들어왔는지. 이 흐름의 이벤트에는 is_rejudge: true가 붙는다
   const [rejudge, setRejudge] = useState(false);
-  // 목표가가 있는 기다려요 상품이면 질문 3개 대신 가격 질문 1개로 다시 판단한다
+  // 목표가가 있는 기다려요 상품이면 질문 4개 대신 가격 질문 1개로 다시 판단한다
   const [recheck, setRecheck] = useState<(SavedItem & { targetPrice: number }) | null>(null);
 
   function submitItem(next: Item) {
@@ -132,7 +132,7 @@ export function TryFlow() {
                 aria-pressed={answers[question.key] === option}
                 onClick={() => {
                   setAnswers((a) => ({ ...a, [question.key]: option }));
-                  if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3, question.key, option as never, rejudge);
+                  if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3 | 4, question.key, option as never, rejudge);
                   go(step + 1);
                 }}
                 className={`h-16 w-full rounded-2xl border text-base font-bold ${

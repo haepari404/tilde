@@ -5,12 +5,15 @@ export const QUESTIONS = [
   { key: "when", title: "지금 어떤 마음이에요?", options: ["이번 주", "이번 시즌", "언젠가"] },
   { key: "similar", title: "비슷한 게 이미 있어요?", options: ["없어요", "비슷한 게 있어요"] },
   { key: "price", title: "가격은 어때요?", options: ["괜찮아요", "좀 비싸요"] },
+  { key: "sale", title: "세일이 끝나도 갖고 싶어요?", options: ["그래도 갖고 싶어요", "세일이라 끌리는 거예요"] },
 ] as const;
 
 export type Answers = {
   when: (typeof QUESTIONS)[0]["options"][number];
   similar: (typeof QUESTIONS)[1]["options"][number];
   price: (typeof QUESTIONS)[2]["options"][number];
+  /** 질문 4개가 되기 전에 저장한 상품에는 없다. 읽을 때 "그래도 갖고 싶어요"로 본다(answersOf) */
+  sale: (typeof QUESTIONS)[3]["options"][number];
 };
 
 // 1번 질문의 답을 화면에 보여 줄 문구. 판정은 위의 원래 값(이번 주 등)으로 한다

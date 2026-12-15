@@ -96,7 +96,7 @@ export const trackProductSubmitted = (decisionId: string, mall: Mall, price: num
   track("product_submitted", real(decisionId), { shop: shopCode(mall), price_range: priceRange(price) });
 
 /** 질문에 답함. 답을 바꾸면 같은 step의 이벤트가 또 온다 → 집계는 decision_id+step의 마지막 이벤트를 최종 답으로 본다 */
-export const trackQuestionAnswered = <K extends keyof Answers>(decisionId: string, step: 1 | 2 | 3, key: K, answer: Answers[K], rejudge?: boolean) =>
+export const trackQuestionAnswered = <K extends keyof Answers>(decisionId: string, step: 1 | 2 | 3 | 4, key: K, answer: Answers[K], rejudge?: boolean) =>
   track("question_answered", real(decisionId, rejudge), { step, answer: answerCode(key, answer) });
 
 /** 다시 판단의 질문 1개("지금 가격은 어때요?")에 답함. 질문이 하나라 step은 1 */

@@ -62,3 +62,22 @@ test("예전에 '기다려요'로 저장한 상품은 규칙이 바뀌어도 저
     }
   }
 });
+
+test("4번째 답이 있는 상품의 다시 판단 카드: 칩 4개, 내려갔어요는 가격 칩 자리를 바꿔 맨 뒤에 두고 그 칩만 강조", () => {
+  const full = { ...target, answers: { ...answers, sale: "그래도 갖고 싶어요" } } as SavedItem & { targetPrice: number };
+  const same = recheckCard(full, "same");
+  assert.equal(same.chips.length, 4);
+  assert.equal(same.chips[3], "세일이 끝나도 갖고 싶어요");
+  const dropped = recheckCard(full, "dropped");
+  assert.deepEqual(dropped.chips, ["이번 시즌에 잘 쓸 것 같아요", "비슷한 게 없어요", "세일이 끝나도 갖고 싶어요", "목표가 이하로 내려갔어요"]);
+  assert.deepEqual(dropped.highlight, [false, false, false, true]);
+});
+
+test("예전에 '기다려요'였던 언젠가 + 없어요 + 괜찮아요는 새 규칙에서 지금 사요여도 저장한 대로 기다려요", () => {
+  const old = { ...target, answers: { when: "언젠가", similar: "없어요", price: "괜찮아요" } } as SavedItem & { targetPrice: number };
+  for (const card of [savedCard(old)!, recheckCard(old, "same")]) {
+    assert.equal(card.verdict, "기다려요");
+    assert.equal(card.reason, "필요해서보다 눈에 밟혀서라면, 며칠 두면 마음이 정리돼요");
+    assert.equal(card.chips.length, 3);
+  }
+});
