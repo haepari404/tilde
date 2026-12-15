@@ -96,8 +96,8 @@ export function RecheckView({ item, decisionId, onRestart }: { item: SavedItem &
     <>
       <div className="px-5 pt-2 pb-2">
         <DecisionCard heading large verdict={card.verdict} reason={card.reason} note={card.note} tip={card.tip} chips={card.chips} highlight={card.highlight} item={item} />
-        {answer === "dropped" && saved && <p className="mt-3 text-center text-sm text-sub">다시 볼 상품에서 &apos;지금 사도 괜찮아요&apos;로 바뀌었어요</p>}
         <HelpfulRow verdict={card.verdict} decisionId={decisionId} rejudge />
+        {answer === "dropped" && saved && <p className="mt-3 text-center text-sm text-sub">다시 볼 상품에서 &apos;지금 사도 괜찮아요&apos;로 바뀌었어요</p>}
       </div>
       <BottomBar>
         {answer === "dropped" ? (

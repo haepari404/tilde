@@ -77,6 +77,8 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           item={item}
         />
 
+        <HelpfulRow key={verdict} verdict={verdict} decisionId={decisionId} rejudge={rejudge} />
+
         {verdict === "기다려요" && (
           <TargetSlider
             percent={percent}
@@ -96,8 +98,6 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
         {verdict === "지금 사요" && bought && (
           <p className="mt-3 text-center text-sm text-sub">다시 볼 상품에 담았어요. 홈에서 볼 수 있어요</p>
         )}
-
-        <HelpfulRow key={verdict} verdict={verdict} decisionId={decisionId} rejudge={rejudge} />
 
       </div>
 
