@@ -43,20 +43,24 @@ export function DecisionCard({ verdict, reason, note, tip, chips, highlight, ite
         </Stamp>
       </div>
       <p className="mt-3 text-lg leading-snug font-bold text-ink">{reason}</p>
-      {note && <p className="mt-1.5 text-sm text-sub">{note}</p>}
-      {tip && <p className="mt-1 text-xs text-sub">{tip}</p>}
-      <ul aria-label="내가 고른 답" className="mt-3 flex flex-wrap gap-1.5">
+      {(note || tip) && (
+        <p className="mt-1.5 text-sm text-sub">
+          {note}
+          {tip && <span className="text-xs"> {tip}</span>}
+        </p>
+      )}
+      <ul aria-label="내가 고른 답" className="mt-2 flex flex-wrap gap-1.5">
         {chips.map((chip, i) => (
           <li key={chip} className={`rounded-full px-2.5 py-1 text-xs font-bold ${highlight?.[i] ? "bg-brand/10 text-[#AD2758]" : "bg-soft text-ink"}`}>
             {chip}
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-center gap-3 border-t border-line pt-3">
-        <Silhouette kind={guessKind(item.name)} className="h-14 w-12 shrink-0 rounded-lg" />
+      <div className="mt-2 flex items-center gap-3 border-t border-line pt-2">
+        <Silhouette kind={guessKind(item.name)} className="h-10 w-9 shrink-0 rounded-lg" />
         <div className="min-w-0">
-          <p className="font-bold break-words">{item.name}</p>
-          <p className="text-sm text-sub">
+          <p className="truncate text-sm font-bold">{item.name}</p>
+          <p className="text-xs text-sub">
             {item.mall} · {formatPrice(item.price)}
           </p>
         </div>

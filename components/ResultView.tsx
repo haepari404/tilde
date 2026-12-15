@@ -118,17 +118,6 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
             {saved === "yes" ? "저장했어요" : "목표가로 저장하기"}
           </button>
         )}
-        {verdict === "기다려요" && (
-          <div className="text-center">
-            <BuyLink
-              name={item.name}
-              mall={item.mall}
-              onClick={() => act("shop")}
-              label={`${mallLabel(item.mall)}에서 지금 가격 보기`}
-              className="inline-block py-3 text-sm text-sub underline"
-            />
-          </div>
-        )}
         {verdict === "안 사도 돼요" ? (
           <>
             <button
@@ -153,6 +142,15 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           </>
         ) : (
           <div className="flex justify-center gap-5">
+            {verdict === "기다려요" && (
+              <BuyLink
+                name={item.name}
+                mall={item.mall}
+                onClick={() => act("shop")}
+                label={`${mallLabel(item.mall)}에서 지금 가격 보기`}
+                className="inline-block py-3 text-sm text-sub underline"
+              />
+            )}
             <button
               type="button"
               onClick={() => {
