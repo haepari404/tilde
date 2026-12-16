@@ -11,6 +11,9 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   etc: "기타",
 };
 
+/** 카테고리에 맞는 동사 어간 (패션 입을 / 뷰티 바를 / 그 밖 쓸). 질문·칩 문구에 쓴다 */
+export const verbFor = (category: Category): string => ({ fashion: "입을", beauty: "바를", tech: "쓸", living: "쓸", etc: "쓸" })[category];
+
 export const isCategory = (v: unknown): v is Category => (CATEGORIES as readonly unknown[]).includes(v);
 
 const WORDS: [Category, RegExp][] = [

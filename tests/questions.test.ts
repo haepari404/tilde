@@ -11,14 +11,15 @@ const TITLES: Record<string, [string, string]> = {
   etc: ["비슷한 게 이미 있어요?", "얼마나 자주 쓸 것 같아요?"],
 };
 
-test("모든 카테고리가 질문 5개를 돌려주고 2·3번 제목만 다르다", () => {
+test("모든 카테고리가 질문 5개를 돌려주고 1·2·3번 제목만 다르다 (1번은 동사만)", () => {
   const base = questionsFor("fashion");
   for (const c of CATEGORIES) {
     const qs = questionsFor(c);
     assert.deepEqual(qs.map((q) => q.key), ["when", "have", "use", "mind", "budget"]);
     assert.equal(qs[1].title, TITLES[c][0], c);
     assert.equal(qs[2].title, TITLES[c][1], c);
-    for (const i of [0, 3, 4]) assert.deepEqual(qs[i], base[i], `${c} ${i + 1}번`);
+    assert.deepEqual(qs[0].options, base[0].options, `${c} 1번 보기`);
+    for (const i of [3, 4]) assert.deepEqual(qs[i], base[i], `${c} ${i + 1}번`);
   }
 });
 
@@ -43,4 +44,10 @@ test("점수와 사용 횟수: 3번은 uses만, 나머지는 points만, 4번은 
   assert.deepEqual(questionsFor("tech")[2].options.map((o) => o.uses), [600, 200, 30]);
   assert.deepEqual(questionsFor("beauty")[2].options.map((o) => o.uses), [120, 40, 15]);
   assert.deepEqual(questionsFor("fashion")[1].options.map((o) => o.points), [1, 0, -2]);
+});
+
+test("1번 질문 제목은 카테고리 동사를 따른다 (니트=입을, 립=바를, 이어폰=쓸)", () => {
+  assert.equal(questionsFor("fashion")[0].title, "언제 입을 것 같아요?");
+  assert.equal(questionsFor("beauty")[0].title, "언제 바를 것 같아요?");
+  for (const c of ["tech", "living", "etc"] as const) assert.equal(questionsFor(c)[0].title, "언제 쓸 것 같아요?");
 });

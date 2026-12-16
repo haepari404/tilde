@@ -1,4 +1,4 @@
-import type { Category } from "./category.ts";
+import { verbFor, type Category } from "./category.ts";
 import { formatPrice } from "./format.ts";
 import { freqOf } from "./reasons.ts";
 import { questionsFor, type QuestionKey } from "./questions.ts";
@@ -7,8 +7,9 @@ import type { AnswersV2 } from "./types.ts";
 /** 결과 카드의 칩 5개 (질문 순서: 언제, 가진 것, 가격(사용 빈도), 마음, 예산). 내가 고른 답을 말로 풀어 쓴다 */
 export function chipsFor(category: Category, a: AnswersV2): string[] {
   const have = questionsFor(category)[1].options.find((o) => o.code === a.have)!.label;
+  const v = verbFor(category);
   return [
-    { now: "이번 주에 쓸 거예요", month: "한 달 안에 쓸 거예요", none: "쓸 날은 안 정했어요" }[a.when]!,
+    { now: `이번 주에 ${v} 거예요`, month: `한 달 안에 ${v} 거예요`, none: `${v} 날은 안 정했어요` }[a.when]!,
     have,
     `${freqOf(category, a.use)} 것 같아요`,
     { today: "오늘 처음 봤어요", days: "며칠째 고민 중이에요", weeks: "몇 주째 고민 중이에요" }[a.mind]!,

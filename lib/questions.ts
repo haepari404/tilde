@@ -1,5 +1,5 @@
 // 새 질문 데이터. 질문 화면과 점수표 판정(score.ts)이 같이 쓴다
-import type { Category } from "./category.ts";
+import { verbFor, type Category } from "./category.ts";
 
 export type Option = {
   code: string; // 영문 고정값 (측정·저장용)
@@ -18,16 +18,16 @@ export type Question = {
   options: Option[];
 };
 
-const when: Question = {
+const when = (category: Category): Question => ({
   key: "when",
-  title: "언제 쓸 것 같아요?",
+  title: `언제 ${verbFor(category)} 것 같아요?`,
   why: "쓸 날이 가까울수록 기다리는 손해가 커요",
   options: [
     { code: "now", label: "이번 주에 바로", points: 2 },
     { code: "month", label: "한 달 안에", points: 1 },
     { code: "none", label: "딱히 정해진 날은 없어요", points: -1 },
   ],
-};
+});
 
 const SIMILAR = (title: string, none: string, replace: string, has: string): Pick<Question, "title" | "options"> => ({
   title,
@@ -119,4 +119,4 @@ const budget: Question = {
 };
 
 /** 카테고리에 맞는 질문 5개 (when, have, use, mind, budget 순서) */
-export const questionsFor = (category: Category): Question[] => [when, have[category], useBy[category], mind, budget];
+export const questionsFor = (category: Category): Question[] => [when(category), have[category], useBy[category], mind, budget];

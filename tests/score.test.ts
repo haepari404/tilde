@@ -64,11 +64,11 @@ test("홈 예시 카드: 2점, 기다려요, 지정한 문장, 강조는 언제�
   assert.deepEqual([r.score, r.verdict], [2, "기다려요"]);
   assert.equal(r.reason, "한 달 안에 쓸 거여도, 예산이 빠듯하니 다음 달에 다시 물어봐요");
   assert.deepEqual(highlightKeys(r.keys), [true, false, false, false, true]);
-  assert.deepEqual(chipsFor("fashion", A("month", "none", "sometimes", "today", "tight")), ["한 달 안에 쓸 거예요", "없어요", "가끔 입을 것 같아요", "오늘 처음 봤어요", "예산이 빠듯해요"]);
+  assert.deepEqual(chipsFor("fashion", A("month", "none", "sometimes", "today", "tight")), ["한 달 안에 입을 거예요", "없어요", "가끔 입을 것 같아요", "오늘 처음 봤어요", "예산이 빠듯해요"]);
 });
 
 test("칩 문구", () => {
-  assert.deepEqual(chipsFor("beauty", A("now", "stocked", "often", "weeks", "over")), ["이번 주에 쓸 거예요", "비슷한 걸 또 사 두었어요", "매일 바를 것 같아요", "몇 주째 고민 중이에요", "예산을 넘었어요"]);
+  assert.deepEqual(chipsFor("beauty", A("now", "stocked", "often", "weeks", "over")), ["이번 주에 바를 거예요", "비슷한 걸 또 사 두었어요", "매일 바를 것 같아요", "몇 주째 고민 중이에요", "예산을 넘었어요"]);
   assert.deepEqual(chipsFor("etc", A("none", "replace", "rarely", "days", "ok")), ["쓸 날은 안 정했어요", "있는데 바꾸고 싶어요", "특별한 날에만 쓸 것 같아요", "며칠째 고민 중이에요", "예산 여유 있어요"]);
 });
 

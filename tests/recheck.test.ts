@@ -96,7 +96,7 @@ test("새 상품: 저장 목록·저장된 결과는 다시 계산하지 않고 
   const card = savedCard(read)!;
   assert.deepEqual([card.verdict, card.reason], ["기다려요", "저장할 때의 문장이에요"]);
   assert.deepEqual(card.highlight, [true, false, false, false, true]);
-  assert.deepEqual(card.chips, ["한 달 안에 쓸 거예요", "없어요", "가끔 입을 것 같아요", "오늘 처음 봤어요", "예산이 빠듯해요"]);
+  assert.deepEqual(card.chips, ["한 달 안에 입을 거예요", "없어요", "가끔 입을 것 같아요", "오늘 처음 봤어요", "예산이 빠듯해요"]);
   assert.equal(card.note, "50,000원 이하로 내려가면 그때 사도 괜찮아요. 가격은 직접 확인해 주세요");
   assert.equal(savedCard({ ...v2, verdict: "buy", targetPrice: undefined })!.verdict, "지금 사요");
 });
