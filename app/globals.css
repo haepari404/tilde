@@ -7,6 +7,11 @@
   --color-sub: #6f6f78;
   --color-line: #e6e6ea;
   --color-soft: #f4f4f6;
+  /* v2 시안(Figma) 값 */
+  --color-mag: #ad2758;
+  --color-mag-soft: #fbe6ee;
+  --color-hint: #a8a8b0;
+  --color-photo: #e7e2db;
   --font-sans: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 

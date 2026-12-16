@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES, CATEGORY_LABEL, guessCategory, withRo, type Category } from "@/lib/category";
 import { MALLS, type Item, type Mall } from "@/lib/types";
-import { BottomBar, primaryClass } from "./ui";
+import { BottomBar, pillClass } from "./ui";
 
-const field = "mt-2 h-13 w-full rounded-xl border border-line px-4 text-base text-ink";
+const field = "mt-2 h-13 w-full rounded-xl border border-line px-4 text-base text-ink placeholder:text-hint";
 
 export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit: (item: Item, categorySource: "auto" | "manual") => void }) {
   const [name, setName] = useState(initial?.name ?? "");
@@ -39,11 +39,34 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
 
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col">
-      <div className="space-y-5 px-5 pt-4">
-        <h1 className="text-2xl font-extrabold leading-tight">
-          요즘 제일 고민되는
-          <br />상품 하나만 알려주세요
+      <div className="space-y-[18px] px-5 pt-1">
+        <h1 className="text-2xl leading-[1.28] font-black">
+          어떤 상품 앞에서
+          <br />
+          멈췄어요?
         </h1>
+        {/* 캡처 읽기는 아직 없다. 자리만 둔다 (누르면 아무 일도 없음) */}
+        <button
+          type="button"
+          aria-disabled="true"
+          tabIndex={-1}
+          className="flex w-full items-center gap-3.5 rounded-2xl border-[1.2px] border-ink p-3.5 text-left"
+        >
+          <span aria-hidden className="relative h-[82px] w-[52px] shrink-0 overflow-hidden rounded-lg border border-line bg-white">
+            <span className="absolute top-[7px] left-[9px] text-[11px] font-bold">찜</span>
+            <span className="absolute top-[27px] left-[9px] size-8 rounded-md bg-photo" />
+          </span>
+          <span className="flex min-w-0 flex-col gap-[3px]">
+            <span className="text-base font-bold">찜 화면 캡처 넣기</span>
+            <span className="text-[13px] text-sub">상품명, 가격, 쇼핑몰을 읽어 와요</span>
+          </span>
+        </button>
+        <p className="text-xs text-sub">캡처는 상품 정보를 읽는 데만 쓰고 저장하지 않아요</p>
+        <div aria-hidden className="flex items-center gap-2.5">
+          <span className="h-px flex-1 bg-line" />
+          <span className="text-xs font-medium text-sub">직접 적어도 돼요</span>
+          <span className="h-px flex-1 bg-line" />
+        </div>
         <label className="block text-sm font-bold">
           상품명
           <input className={field} value={name} maxLength={60} enterKeyHint="next" placeholder="예: 크롭 가디건" onChange={(e) => setName(e.target.value)} />
@@ -97,8 +120,8 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
                 type="button"
                 aria-pressed={mall === m}
                 onClick={() => setMall(m)}
-                className={`h-11 shrink-0 rounded-full border px-3.5 text-sm font-bold whitespace-nowrap ${
-                  mall === m ? "border-ink bg-soft text-ink" : "border-line"
+                className={`h-11 shrink-0 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap ${
+                  mall === m ? "border-ink bg-soft text-ink" : "border-line text-sub"
                 }`}
               >
                 {m}
@@ -108,7 +131,7 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
         </fieldset>
       </div>
       <BottomBar>
-        <button type="submit" disabled={!valid} className={primaryClass}>
+        <button type="submit" disabled={!valid} className={pillClass}>
           다음
         </button>
       </BottomBar>

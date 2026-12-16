@@ -22,16 +22,12 @@ export default function Home() {
         {/* 위쪽 줄 실루엣만 담은 그림. 자르지 않고 가로로 꽉 채운다 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hero-top.svg" alt="" className="block h-auto w-full" />
-        <div className="px-5 pt-2">
-          <h1 className="text-2xl font-extrabold leading-tight">
-            찜해 둔 거, 살까 말까
-            <br />
-            대신 정해 줄게요
-          </h1>
-          <p className="mt-2 text-sm opacity-90">상품 하나, 질문 5개면 끝나요</p>
+        <div className="px-5 pt-1">
+          <h1 className="text-[30px] font-bold">살까~ 말까~</h1>
+          <p className="mt-2 text-[15px] opacity-[0.92]">장바구니 앞에서 멈춘 상품, 같이 봐요</p>
         </div>
       </div>
-      <div className="relative -mt-6 flex-1 rounded-t-3xl bg-white pt-5">
+      <div className="relative -mt-6 flex-1 rounded-t-3xl bg-white pt-6">
         <SavedList />
         <SampleCard />
       </div>

@@ -2,6 +2,9 @@ import Link from "next/link";
 
 export const primaryClass =
   "flex h-14 w-full items-center justify-center rounded-2xl bg-brand text-base font-bold text-white active:opacity-90 disabled:bg-line disabled:text-sub";
+/** v2 시안의 주 버튼: 검정 알약 */
+export const pillClass =
+  "flex h-[54px] w-full items-center justify-center rounded-full bg-ink text-base font-bold text-white active:opacity-90 disabled:bg-line disabled:text-sub";
 export const secondaryClass =
   "flex h-11 items-center justify-center rounded-xl border border-line bg-white px-4 text-sm font-bold";
 
