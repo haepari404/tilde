@@ -1,3 +1,4 @@
+import type { Category } from "./category.ts";
 export const MALLS = ["무신사", "29CM", "지그재그", "에이블리", "기타"] as const;
 export type Mall = (typeof MALLS)[number];
 
@@ -23,7 +24,7 @@ export const WHEN_TEXT: Record<Answers["when"], string> = {
   언젠가: "그냥 자꾸 눈에 밟혀요",
 };
 
-export type Item = { id: string; name: string; price: number; mall: Mall };
+export type Item = { id: string; name: string; price: number; mall: Mall; category?: Category };
 export type SavedVerdict = "buy" | "wait";
 /**
  * 다시 볼 상품. "지금 사요"는 보통 targetPrice가 없다.

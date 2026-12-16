@@ -35,7 +35,7 @@ export function TryFlow() {
   // 목표가가 있는 기다려요 상품이면 질문 4개 대신 가격 질문 1개로 다시 판단한다
   const [recheck, setRecheck] = useState<(SavedItem & { targetPrice: number }) | null>(null);
 
-  function submitItem(next: Item) {
+  function submitItem(next: Item, categorySource: "auto" | "manual") {
     setItem(next);
     // 뒤로 갔다가 같은 상품을 다시 제출하면 같은 판단. 쇼핑몰이나 가격 구간이 바뀌면 새 판단으로 본다
     const signature = `${shopCode(next.mall)}|${priceRange(next.price)}`;
@@ -43,7 +43,7 @@ export function TryFlow() {
       const id = crypto.randomUUID();
       submittedAs.current = signature;
       setDecisionId(id);
-      trackProductSubmitted(id, next.mall, next.price);
+      trackProductSubmitted(id, next.mall, next.price, next.category ?? "etc", categorySource);
     }
     go(1);
   }

@@ -1,5 +1,6 @@
 import mixpanel from "mixpanel-browser";
 import { answerCode, priceRange, recheckCode, recordingOffFrom, rejudgeProps, shopCode, sourceFrom, verdictCode, type RecheckChoice } from "./tracking";
+import type { Category } from "./category";
 import type { Answers, Mall, SavedVerdict } from "./types";
 import type { Verdict } from "./verdict";
 
@@ -92,8 +93,8 @@ const notDoubleTap = (key: string, ms = 1000) => {
 const real = (decisionId: string, rejudge?: boolean): Common => ({ isSample: false, decisionId, rejudge });
 
 /** 상품 입력을 마침. 이 판단 흐름의 decision_id가 여기서 시작된다 */
-export const trackProductSubmitted = (decisionId: string, mall: Mall, price: number) =>
-  track("product_submitted", real(decisionId), { shop: shopCode(mall), price_range: priceRange(price) });
+export const trackProductSubmitted = (decisionId: string, mall: Mall, price: number, category: Category, categorySource: "auto" | "manual") =>
+  track("product_submitted", real(decisionId), { shop: shopCode(mall), price_range: priceRange(price), category, category_source: categorySource });
 
 /** 질문에 답함. 답을 바꾸면 같은 step의 이벤트가 또 온다 → 집계는 decision_id+step의 마지막 이벤트를 최종 답으로 본다 */
 export const trackQuestionAnswered = <K extends keyof Answers>(decisionId: string, step: 1 | 2 | 3 | 4, key: K, answer: Answers[K], rejudge?: boolean) =>
