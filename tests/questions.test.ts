@@ -33,7 +33,7 @@ test("code는 질문 안에서 겹치지 않고, 모든 질문에 '왜 물어요
     }
 });
 
-test("점수와 사용 횟수: 3번은 uses만, 나머지는 points만, 4번은 몇 주 넘었어요만 날짜 없을 때 −1", () => {
+test("점수와 사용 횟수: 3번은 uses만, 나머지는 points만, 4번은 몇 주 지났어요만 날짜 없을 때 −1", () => {
   for (const c of CATEGORIES) {
     const [when, have, use, mind, budget] = questionsFor(c);
     for (const q of [when, have, mind, budget]) for (const o of q.options) assert.ok(o.points !== undefined && o.uses === undefined);

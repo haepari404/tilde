@@ -13,7 +13,7 @@ export function chipsFor(category: Category, a: AnswersV2, name?: string): strin
     have,
     `${freqOf(category, a.use)} 것 같아요`,
     { today: "오늘 처음 봤어요", days: "며칠째 고민 중이에요", weeks: "몇 주째 고민 중이에요" }[a.mind]!,
-    { ok: "예산 여유 있어요", tight: "예산이 빠듯해요", over: "예산을 넘었어요" }[a.budget]!,
+    { ok: "예산 여유 있어요", tight: "예산이 넉넉하진 않아요", over: "이번 달 예산은 다 썼어요" }[a.budget]!,
   ];
 }
 

@@ -13,7 +13,7 @@ const SAMPLE = { name: "울 블렌드 크롭 가디건", mall: "무신사", pric
 const ANSWERS: AnswersV2 = { when: "month", have: "none", use: "sometimes", mind: "today", budget: "tight" };
 
 export function SampleCard() {
-  const { verdict, reason, keys, score, valueScore, topKey } = judge2("fashion", SAMPLE.price, ANSWERS);
+  const { verdict, reason, keys, score, valueScore, topKey } = judge2("fashion", SAMPLE.price, ANSWERS, SAMPLE.name);
 
   useEffect(() => {
     trackDecisionViewed(verdict, "sample", { category: "fashion", score, valueScore, topKey }); // 예시 카드를 봄 (is_sample=true, 페이지를 한 번 열 때 한 번)

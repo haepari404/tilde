@@ -15,7 +15,7 @@ test("값어치: 한 번 쓸 때 값으로 +2 / +1 / 0 / −1 (경계 포함)", 
 test("예시 1: 무선 이어폰 → 4점, 지금 사요", () => {
   const r = judge2("tech", 79000, A("none", "broken", "often", "days", "ok"));
   assert.deepEqual([r.score, r.verdict, r.valueScore, r.topKey, r.keys], [4, "지금 사요", 2, "use", ["when", "use"]]);
-  assert.equal(r.reason, "정해진 날은 없어도, 매일 쓸 물건이라 값은 충분히 해요");
+  assert.equal(r.reason, "쓸 날은 아직 없어도, 매일 쓸 물건이라 값은 충분히 해요");
 });
 
 test("예시 2: 니트 → 1점, 기다려요", () => {
@@ -27,14 +27,14 @@ test("예시 2: 니트 → 1점, 기다려요", () => {
 test("예시 3: 전기 그릴 → −1점, 안 사도 돼요 (−2가 둘이면 질문 순서가 앞인 것)", () => {
   const r = judge2("living", 69000, A("now", "nospot", "rarely", "today", "over"));
   assert.deepEqual([r.score, r.verdict, r.topKey, r.keys], [-1, "안 사도 돼요", "have", ["when", "have"]]);
-  assert.equal(r.reason, "이번 주에 쓸 데가 있어도, 둘 곳이 마땅치 않다면 짐이 돼요");
+  assert.equal(r.reason, "이번 주에 쓸 거여도, 둘 곳을 먼저 마련하면 더 반갑게 들일 수 있어요");
 });
 
 test("예외 a: 점수 3 이상이어도 예산을 넘었으면 기다려요 (예산 문장)", () => {
   const r = judge2("tech", 79000, A("now", "broken", "often", "days", "over"));
   assert.ok(r.score >= 3);
   assert.deepEqual([r.verdict, r.topKey, r.keys], ["기다려요", "budget", ["when", "budget"]]);
-  assert.equal(r.reason, "이번 주에 쓸 데가 있어도, 이번 달 예산을 넘었다면 다음 달에 사도 늦지 않아요");
+  assert.equal(r.reason, "이번 주에 쓸 거여도, 다음 달 예산으로 만나도 늦지 않아요");
 });
 
 test("예외 b: 오늘 처음 봤고 쓸 날이 이번 주가 아니면 기다려요, 이번 주면 그대로 지금 사요", () => {
@@ -60,15 +60,15 @@ test("예외는 지금 사요만 막는다: 안 사도 돼요·기다려요는 �
 });
 
 test("홈 예시 카드: 2점, 기다려요, 지정한 문장, 강조는 언제·예산", () => {
-  const r = judge2("fashion", 59000, A("month", "none", "sometimes", "today", "tight"));
+  const r = judge2("fashion", 59000, A("month", "none", "sometimes", "today", "tight"), "울 블렌드 크롭 가디건");
   assert.deepEqual([r.score, r.verdict], [2, "기다려요"]);
-  assert.equal(r.reason, "한 달 안에 쓸 거여도, 예산이 빠듯하니 다음 달에 다시 물어봐요");
+  assert.equal(r.reason, "한 달 안에 입을 거여도, 다음 달 예산으로 다시 물어봐요");
   assert.deepEqual(highlightKeys(r.keys), [true, false, false, false, true]);
-  assert.deepEqual(chipsFor("fashion", A("month", "none", "sometimes", "today", "tight")), ["한 달 안에 입을 거예요", "없어요", "가끔 입을 것 같아요", "오늘 처음 봤어요", "예산이 빠듯해요"]);
+  assert.deepEqual(chipsFor("fashion", A("month", "none", "sometimes", "today", "tight")), ["한 달 안에 입을 거예요", "없어요", "가끔 입을 것 같아요", "오늘 처음 봤어요", "예산이 넉넉하진 않아요"]);
 });
 
 test("칩 문구", () => {
-  assert.deepEqual(chipsFor("beauty", A("now", "stocked", "often", "weeks", "over")), ["이번 주에 바를 거예요", "비슷한 걸 또 사 두었어요", "매일 바를 것 같아요", "몇 주째 고민 중이에요", "예산을 넘었어요"]);
+  assert.deepEqual(chipsFor("beauty", A("now", "stocked", "often", "weeks", "over")), ["이번 주에 바를 거예요", "비슷한 걸 또 사 두었어요", "매일 바를 것 같아요", "몇 주째 고민 중이에요", "이번 달 예산은 다 썼어요"]);
   assert.deepEqual(chipsFor("etc", A("none", "replace", "rarely", "days", "ok")), ["쓸 날은 안 정했어요", "있는데 바꾸고 싶어요", "특별한 날에만 쓸 것 같아요", "며칠째 고민 중이에요", "예산 여유 있어요"]);
 });
 
@@ -111,4 +111,22 @@ test("89,000원 패션 243조합의 판정 분포", () => {
   console.log(`분포(89,000원 패션 243조합): 지금 사요 ${count["지금 사요"]} (${pct(count["지금 사요"])}) / 기다려요 ${count["기다려요"]} (${pct(count["기다려요"])}) / 안 사도 돼요 ${count["안 사도 돼요"]} (${pct(count["안 사도 돼요"])})`);
   assert.equal(count["지금 사요"] + count["기다려요"] + count["안 사도 돼요"], 243);
   assert.ok(count["지금 사요"] > 0 && count["기다려요"] > 0 && count["안 사도 돼요"] > 0);
+});
+
+test("모든 카테고리 × 모든 조합: 질문·보기·칩·이유 문장에 부정적인 말이 없다", () => {
+  const BAD = /손해|짐|아까|비싸|불편|넘었|큰 금액/;
+  const names = ["니트", "운동화", "토트백", "립", "이어폰", "의자", "문구"];
+  for (const category of CATEGORIES)
+    for (const name of names)
+      for (const q of questionsFor(category, name)) {
+        for (const text of [q.title, q.why, ...q.options.map((o) => o.label)]) assert.ok(!BAD.test(text), `${category} 질문: ${text}`);
+      }
+  for (const category of CATEGORIES)
+    for (const name of names)
+      for (const price of [9_000, 89_000, 1_500_000])
+        for (const a of combos(category)) {
+          const r = judge2(category, price, a, name);
+          assert.ok(!BAD.test(r.reason), `${category} ${name}: ${r.reason}`);
+          for (const c of chipsFor(category, a, name)) assert.ok(!BAD.test(c), c);
+        }
 });

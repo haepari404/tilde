@@ -26,7 +26,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
   const target = discountTarget(item.price, percent);
   const savings = item.price - target;
   const category = item.category ?? "etc";
-  const { verdict, reason, keys, score, valueScore, topKey } = judge2(category, item.price, answers);
+  const { verdict, reason, keys, score, valueScore, topKey } = judge2(category, item.price, answers, item.name);
   // 저장할 새 상품: 답은 코드로, 이유와 강조는 저장 시점의 것을 함께 담는다 (목록·저장 결과는 다시 계산하지 않는다)
   const base = { ...item, category, answers, qset: 2 as const, reason, keys };
   const [saved, setSaved] = useState<"no" | "yes" | "failed">("no");

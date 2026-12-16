@@ -21,7 +21,7 @@ export type Question = {
 const when = (category: Category, name?: string): Question => ({
   key: "when",
   title: `언제 ${verbFor(category, name)} 것 같아요?`,
-  why: "쓸 날이 가까울수록 기다리는 손해가 커요",
+  why: `${verbFor(category, name)} 날이 가까우면 지금 사는 게 편해요`,
   options: [
     { code: "now", label: "이번 주에 바로", points: 2 },
     { code: "month", label: "한 달 안에", points: 1 },
@@ -58,7 +58,7 @@ const have: Record<Category, Question> = {
     title: "지금 쓰는 기기는 어때요?",
     options: [
       { code: "broken", label: "없거나 고장났어요", points: 1 },
-      { code: "meh", label: "불편한 점이 있어요", points: 0 },
+      { code: "meh", label: "아쉬운 점이 있어요", points: 0 },
       { code: "works", label: "아직 잘 돼요", points: -2 },
     ],
   },
@@ -69,7 +69,7 @@ const have: Record<Category, Question> = {
     options: [
       { code: "spot", label: "바로 둘 곳이 있어요", points: 1 },
       { code: "clear", label: "치우고 두면 돼요", points: 0 },
-      { code: "nospot", label: "둘 곳이 마땅치 않아요", points: -2 },
+      { code: "nospot", label: "둘 곳을 아직 못 정했어요", points: -2 },
     ],
   },
   etc: { key: "have", why: HAVE_WHY, ...SIMILAR("비슷한 게 이미 있어요?", "없어요", "있는데 바꾸고 싶어요", "비슷한 게 있어요") },
@@ -103,18 +103,18 @@ const mind: Question = {
     { code: "today", label: "오늘 처음 봤어요", points: 0 },
     { code: "days", label: "며칠 됐어요", points: 1 },
     // 오래 고민했는데 쓸 날이 없으면 갖고 싶은 마음뿐이라 −1
-    { code: "weeks", label: "몇 주 넘었어요", points: 1, pointsIfNoDate: -1 },
+    { code: "weeks", label: "몇 주 지났어요", points: 1, pointsIfNoDate: -1 },
   ],
 };
 
 const budget: Question = {
   key: "budget",
   title: "이번 달 쇼핑 예산은요?",
-  why: "좋은 물건이어도 이번 달이 아닐 수 있어요",
+  why: "이번 달 사정에 맞는 때를 같이 봐요",
   options: [
     { code: "ok", label: "여유 있어요", points: 1 },
-    { code: "tight", label: "빠듯해요", points: -1 },
-    { code: "over", label: "이미 넘었어요", points: -2 },
+    { code: "tight", label: "넉넉하진 않아요", points: -1 },
+    { code: "over", label: "이번 달은 다 썼어요", points: -2 },
   ],
 };
 

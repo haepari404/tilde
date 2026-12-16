@@ -1,6 +1,6 @@
 // 점수표 판정. 질문 5개의 점수를 더해 지금 사요 / 기다려요 / 안 사도 돼요를 정한다
-import type { Category } from "./category.ts";
-import { BUDGET, FIRST_LOOK_TAIL, freqOf, HAVE, MIND, OVER_BUDGET_TAIL, UNDECIDED_WAIT, valueFrag, WHEN, type Frag } from "./reasons.ts";
+import { verbFor, type Category } from "./category.ts";
+import { BUDGET, FIRST_LOOK_TAIL, freqOf, HAVE, mindFrags, OVER_BUDGET_TAIL, UNDECIDED_WAIT, valueFrag, whenFrags, type Frag } from "./reasons.ts";
 import { questionsFor, type QuestionKey } from "./questions.ts";
 import type { AnswersV2 } from "./types.ts";
 import type { Verdict } from "./verdict.ts";
@@ -46,17 +46,17 @@ export function perspectiveScores(category: Category, price: number, a: AnswersV
 }
 
 /** 한 관점의 문장 조각. 0점이면 없다 */
-function fragOf(key: QuestionKey, category: Category, a: AnswersV2, points: number): Frag | null {
+function fragOf(key: QuestionKey, category: Category, a: AnswersV2, points: number, v: string): Frag | null {
   if (points === 0) return null;
   switch (key) {
     case "when":
-      return WHEN[a.when];
+      return whenFrags(v)[a.when];
     case "have":
       return HAVE[category][a.have];
     case "use":
       return valueFrag(points, freqOf(category, a.use));
     case "mind":
-      return a.mind === "weeks" && points < 0 ? MIND.weeksNoDate : MIND[a.mind];
+      return a.mind === "weeks" && points < 0 ? mindFrags(v).weeksNoDate : mindFrags(v)[a.mind];
     case "budget":
       return BUDGET[a.budget];
   }
@@ -65,7 +65,8 @@ function fragOf(key: QuestionKey, category: Category, a: AnswersV2, points: numb
 const BUY = 3;
 const SKIP = -1;
 
-export function judge2(category: Category, price: number, a: AnswersV2): Judged {
+export function judge2(category: Category, price: number, a: AnswersV2, name?: string): Judged {
+  const v = verbFor(category, name);
   const points = perspectiveScores(category, price, a);
   const score = KEY_ORDER.reduce((sum, k) => sum + points[k], 0);
   const valueScore = points.use;
@@ -77,7 +78,7 @@ export function judge2(category: Category, price: number, a: AnswersV2): Judged 
     if (points[k] > 0 && (pos === null || points[k] > points[pos])) pos = k;
     if (points[k] < 0 && (neg === null || points[k] < points[neg])) neg = k;
   }
-  const frag = (k: QuestionKey) => fragOf(k, category, a, points[k])!;
+  const frag = (k: QuestionKey) => fragOf(k, category, a, points[k], v)!;
   const done = (verdict: Verdict, reason: string, keys: QuestionKey[], topKey: QuestionKey): Judged => ({ verdict, score, reason, keys, topKey, valueScore });
 
   if (score >= BUY) {
