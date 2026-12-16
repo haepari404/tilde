@@ -1,10 +1,11 @@
-// 새 질문 데이터 (개편 1단계: 화면과 판정에는 아직 쓰지 않는다)
+// 새 질문 데이터. 질문 화면과 점수표 판정(score.ts)이 같이 쓴다
 import type { Category } from "./category.ts";
 
 export type Option = {
   code: string; // 영문 고정값 (측정·저장용)
   label: string; // 화면 글자
-  points?: number; // 판정 점수. mind(4번)는 다음 단계에서 규칙으로 정하므로 비워 둔다
+  points?: number; // 판정 점수
+  pointsIfNoDate?: number; // mind(4번)만: 언제가 "딱히 정해진 날은 없어요"(none)일 때의 점수
   uses?: number; // 3번(use): 예상 사용 횟수
 };
 
@@ -99,9 +100,10 @@ const mind: Question = {
   title: "이 상품, 언제부터 고민했어요?",
   why: "고민한 시간이 마음의 크기를 알려 줘요",
   options: [
-    { code: "today", label: "오늘 처음 봤어요" },
-    { code: "days", label: "며칠 됐어요" },
-    { code: "weeks", label: "몇 주 넘었어요" },
+    { code: "today", label: "오늘 처음 봤어요", points: 0 },
+    { code: "days", label: "며칠 됐어요", points: 1 },
+    // 오래 고민했는데 쓸 날이 없으면 갖고 싶은 마음뿐이라 −1
+    { code: "weeks", label: "몇 주 넘었어요", points: 1, pointsIfNoDate: -1 },
   ],
 };
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { QUESTIONS, type Answers } from "../lib/types.ts";
-import { DEFAULT, judge, RULES } from "../lib/verdict.ts";
+import { DEFAULT, judge, RULES } from "../lib/legacy.ts";
 
 const ALL = (() => {
   const out: Answers[] = [];

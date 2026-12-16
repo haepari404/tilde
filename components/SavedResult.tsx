@@ -56,7 +56,6 @@ export function SavedResult() {
               verdict={card.verdict}
               reason={card.reason}
               note={card.note}
-              tip={card.tip}
               chips={card.chips}
               highlight={card.highlight}
               item={item}

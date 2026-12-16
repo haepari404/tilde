@@ -1,6 +1,8 @@
 // "다시 볼 상품"(지금 사요·기다려요)만 브라우저에 저장한다
 import { guessCategory, isCategory } from "./category.ts";
-import { MALLS, QUESTIONS, type Answers, type SavedItem } from "./types.ts";
+import { isAnswersV2 } from "./score.ts";
+import type { QuestionKey } from "./questions.ts";
+import { MALLS, type AnswersV2, type SavedItem } from "./types.ts";
 
 const KEY = "dasibom.waiting"; // 예전에 저장한 값을 그대로 읽으려고 키는 바꾸지 않는다
 
@@ -49,16 +51,7 @@ function write(items: SavedItem[]) {
 export const saveItem = (item: SavedItem) => write(upsertSaved(loadSaved(), item));
 export const removeSaved = (id: string) => write(loadSaved().filter((s) => s.id !== id));
 
-/** 저장된 답이 모두 올바르면(예전 상품은 sale을 채워서) 돌려준다. 아주 예전 값처럼 답이 없으면 null (결과를 다시 만들 수 없다) */
-/** 4번째 질문 전에 저장한 상품인지. 그렇다면 4번째 칩은 보여 주지 않는다 */
-export const hasSale = (item: SavedItem) => (item.answers as Partial<Answers> | undefined)?.sale !== undefined;
-
-export function answersOf(item: SavedItem): Answers | null {
-  const stored = item.answers as Partial<Record<string, string>> | undefined;
-  if (!stored) return null;
-  // 없어진 선택지 "세일 기다리는 중"으로 저장한 값은 "좀 비싸요"로 읽는다
-  const migrated = stored.price === "세일 기다리는 중" ? { ...stored, price: "좀 비싸요" } : stored;
-  // 4번째 질문 전에 저장한 상품은 "그래도 갖고 싶어요"로 본다
-  const answers: Partial<Record<string, string>> = { sale: "그래도 갖고 싶어요", ...migrated };
-  return QUESTIONS.every((q) => (q.options as readonly string[]).includes(answers[q.key] ?? "")) ? (answers as Answers) : null;
-}
+/** 새 질문(qset 2)으로 저장한 상품인지. 답·이유·강조가 온전할 때만 true (아니면 예전 상품처럼 다룬다) */
+export type SavedV2 = SavedItem & { qset: 2; category: NonNullable<SavedItem["category"]>; answers: AnswersV2; reason: string; keys: QuestionKey[] };
+export const isV2 = (item: SavedItem): item is SavedV2 =>
+  item.qset === 2 && !!item.category && isAnswersV2(item.category, item.answers) && typeof item.reason === "string" && item.reason !== "" && Array.isArray(item.keys);

@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { trackDecisionSaved, trackDecisionViewed, trackResultAction } from "@/lib/analytics";
-import { answerLabels, highlightOf, SALE_TIP, waitNote } from "@/lib/chips";
+import { chipsFor, highlightKeys, waitNote } from "@/lib/chips";
+import { judge2 } from "@/lib/score";
 import { DEFAULT_PERCENT, discountTarget, nearestPercent } from "@/lib/target";
-import type { Answers, Item } from "@/lib/types";
-import { judge, type Verdict } from "@/lib/verdict";
+import type { AnswersV2, Item } from "@/lib/types";
 import { loadSaved, removeSaved, saveItem } from "@/lib/saved";
 import { BuyLink } from "./BuyLink";
 import { DecisionCard } from "./DecisionCard";
@@ -17,7 +17,7 @@ import { queueToast } from "@/lib/toast";
 import { TargetSlider } from "./TargetSlider";
 import { BottomBar, primaryClass } from "./ui";
 
-export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { item: Item; answers: Answers; decisionId: string; onRestart: () => void; rejudge?: boolean }) {
+export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { item: Item; answers: AnswersV2; decisionId: string; onRestart: () => void; rejudge?: boolean }) {
   const router = useRouter();
   const [percent, setPercent] = useState(() => {
     const previous = loadSaved().find((w) => w.id === item.id)?.targetPrice;
@@ -25,7 +25,10 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
   });
   const target = discountTarget(item.price, percent);
   const savings = item.price - target;
-  const { verdict, reason, keys } = judge(answers);
+  const category = item.category ?? "etc";
+  const { verdict, reason, keys, score, valueScore, topKey } = judge2(category, item.price, answers);
+  // 저장할 새 상품: 답은 코드로, 이유와 강조는 저장 시점의 것을 함께 담는다 (목록·저장 결과는 다시 계산하지 않는다)
+  const base = { ...item, category, answers, qset: 2 as const, reason, keys };
   const [saved, setSaved] = useState<"no" | "yes" | "failed">("no");
   const [bought, setBought] = useState(false);
 
@@ -34,16 +37,17 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
     // 목록에 있던 상품의 결론이 바뀌면 이전 항목은 뺀다
     const current = loadSaved().find((s) => s.id === item.id);
     if (verdict === "지금 사요") {
-      const same = current?.verdict === "buy" && JSON.stringify(current.answers) === JSON.stringify(answers);
-      const savedNow = !same && saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "buy" });
+      const same = current?.verdict === "buy" && current.qset === 2 && JSON.stringify(current.answers) === JSON.stringify(answers) && current.reason === reason;
+      const savedNow = !same && saveItem({ ...base, decidedAt: Date.now(), verdict: "buy" });
       setBought(same || savedNow);
       if (savedNow) trackDecisionSaved("buy", decisionId, rejudge); // 실제로 저장에 성공했을 때만
     } else if (verdict === "안 사도 돼요" || current?.verdict === "buy") {
       removeSaved(item.id);
     }
 
-    trackDecisionViewed(verdict, { decisionId, answers, rejudge }); // 같은 판단·같은 답이면 한 번만
-  }, [item, answers, verdict, decisionId, rejudge]);
+    trackDecisionViewed(verdict, { decisionId, answers, rejudge }, { category, score, valueScore, topKey }); // 같은 판단·같은 답이면 한 번만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item, answers, verdict, decisionId, rejudge, reason]);
 
   const act = (action: "shop" | "save" | "retry" | "home") => trackResultAction(action, verdict, decisionId, rejudge);
 
@@ -53,7 +57,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
   }
 
   function save() {
-    const ok = saveItem({ ...item, answers, decidedAt: Date.now(), verdict: "wait", targetPrice: target });
+    const ok = saveItem({ ...base, decidedAt: Date.now(), verdict: "wait", targetPrice: target });
     setSaved(ok ? "yes" : "failed");
     if (!ok) return;
     trackDecisionSaved("wait", decisionId, rejudge);
@@ -71,9 +75,8 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           verdict={verdict}
           reason={verdict === "안 사도 돼요" ? `${reason}. ${item.mall === "기타" ? "저장해둔 곳에서" : `${item.mall} 찜에서`} 지워도 괜찮아요` : reason}
           note={verdict === "기다려요" ? waitNote(target) : undefined}
-          tip={verdict === "기다려요" ? SALE_TIP : undefined}
-          chips={answerLabels(answers)}
-          highlight={highlightOf(keys)}
+          chips={chipsFor(category, answers)}
+          highlight={highlightKeys(keys)}
           item={item}
         />
 

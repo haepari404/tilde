@@ -7,7 +7,7 @@ import { formatPrice } from "@/lib/format";
 import { guessKind } from "@/lib/kind";
 import { goHome } from "@/lib/nav";
 import { recheckCard, recheckSaved, type RecheckAnswer } from "@/lib/recheck";
-import { answersOf, saveItem } from "@/lib/saved";
+import { isV2, saveItem } from "@/lib/saved";
 import { mallLabel } from "@/lib/search";
 import type { SavedItem } from "@/lib/types";
 import { HelpfulRow } from "./HelpfulRow";
@@ -27,7 +27,6 @@ export function RecheckView({ item, decisionId, onRestart }: { item: SavedItem &
   const router = useRouter();
   const [answer, setAnswer] = useState<RecheckAnswer | null>(null);
   const [saved, setSaved] = useState(false);
-  const answers = answersOf(item)!;
 
   useEffect(() => {
     if (!answer) return;
@@ -35,9 +34,10 @@ export function RecheckView({ item, decisionId, onRestart }: { item: SavedItem &
     // 내려갔어요는 지금 사요로, 그대로예요는 저장 시각만 갱신한다 (그대로예요는 새로 저장하는 게 아니라 decision_saved를 보내지 않는다)
     const ok = saveItem(recheckSaved(item, answer, Date.now()));
     setSaved(ok);
-    trackDecisionViewed(card.verdict, { decisionId, answers, rejudge: true });
+    // 새 질문으로 저장한 상품이면 category와 question_set을 붙인다 (점수는 저장 시점의 것이라 다시 보내지 않는다)
+    trackDecisionViewed(card.verdict, { decisionId, answers: item.answers, rejudge: true }, isV2(item) ? { category: item.category } : undefined);
     if (answer === "dropped" && ok) trackDecisionSaved("buy", decisionId, true);
-  }, [answer, item, answers, decisionId]);
+  }, [answer, item, decisionId]);
 
   if (!answer) {
     return (
@@ -95,7 +95,7 @@ export function RecheckView({ item, decisionId, onRestart }: { item: SavedItem &
   return (
     <>
       <div className="px-5 pt-2 pb-2">
-        <DecisionCard heading large verdict={card.verdict} reason={card.reason} note={card.note} tip={card.tip} chips={card.chips} highlight={card.highlight} item={item} />
+        <DecisionCard heading large verdict={card.verdict} reason={card.reason} note={card.note} chips={card.chips} highlight={card.highlight} item={item} />
         <HelpfulRow verdict={card.verdict} decisionId={decisionId} rejudge />
         {answer === "dropped" && saved && <p className="mt-3 text-center text-sm text-sub">다시 볼 상품에서 &apos;지금 사도 괜찮아요&apos;로 바뀌었어요</p>}
       </div>

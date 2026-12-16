@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { answerLabels, waitNote } from "../lib/chips.ts";
-import { answersOf, hasSale, parseSaved } from "../lib/saved.ts";
+import { waitNote } from "../lib/chips.ts";
+import { answerLabels, answersOf, hasSale } from "../lib/legacy.ts";
+import { parseSaved } from "../lib/saved.ts";
 import { QUESTIONS } from "../lib/types.ts";
 
 test("내 답 칩은 '비슷한 거'가 아니라 '비슷한 게'로 쓴다", () => {

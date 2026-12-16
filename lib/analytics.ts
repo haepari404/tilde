@@ -1,12 +1,15 @@
 import mixpanel from "mixpanel-browser";
-import { answerCode, priceRange, recheckCode, recordingOffFrom, rejudgeProps, shopCode, sourceFrom, verdictCode, type RecheckChoice } from "./tracking";
+import { priceRange, recheckCode, recordingOffFrom, rejudgeProps, shopCode, sourceFrom, verdictCode, type RecheckChoice } from "./tracking";
 import type { Category } from "./category";
-import type { Answers, Mall, SavedVerdict } from "./types";
+import type { QuestionKey } from "./questions";
+import type { Mall, SavedVerdict } from "./types";
 import type { Verdict } from "./verdict";
 
 const token = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
 const SRC_KEY = "dasibom.src";
+/** 질문 세트 이름. 질문·판정이 바뀐 데이터와 섞어 보지 않도록 이벤트에 붙인다 */
+const QUESTION_SET = "v2";
 const HOME_VIEWED_KEY = "dasibom.homeViewed";
 let ready = false;
 
@@ -96,22 +99,34 @@ const real = (decisionId: string, rejudge?: boolean): Common => ({ isSample: fal
 export const trackProductSubmitted = (decisionId: string, mall: Mall, price: number, category: Category, categorySource: "auto" | "manual") =>
   track("product_submitted", real(decisionId), { shop: shopCode(mall), price_range: priceRange(price), category, category_source: categorySource });
 
-/** 질문에 답함. 답을 바꾸면 같은 step의 이벤트가 또 온다 → 집계는 decision_id+step의 마지막 이벤트를 최종 답으로 본다 */
-export const trackQuestionAnswered = <K extends keyof Answers>(decisionId: string, step: 1 | 2 | 3 | 4, key: K, answer: Answers[K], rejudge?: boolean) =>
-  track("question_answered", real(decisionId, rejudge), { step, answer: answerCode(key, answer) });
+/** 질문에 답함(새 질문 5개). answer는 질문 코드값. 답을 바꾸면 같은 step의 이벤트가 또 온다 → 집계는 decision_id+step의 마지막 이벤트를 최종 답으로 본다 */
+export const trackQuestionAnswered = (decisionId: string, step: 1 | 2 | 3 | 4 | 5, question: QuestionKey, answer: string, rejudge?: boolean) =>
+  track("question_answered", real(decisionId, rejudge), { step, question, answer, question_set: QUESTION_SET });
 
 /** 다시 판단의 질문 1개("지금 가격은 어때요?")에 답함. 질문이 하나라 step은 1 */
 export const trackRecheckAnswered = (decisionId: string, choice: RecheckChoice) =>
   track("question_answered", real(decisionId, true), { step: 1, answer: recheckCode(choice) });
 
+/** 점수표 판정의 측정 값. 원 단위 값은 보내지 않는다 */
+export type ViewDetail = { category: Category; score?: number; valueScore?: number; topKey?: QuestionKey };
+
+const detailProps = (d?: ViewDetail) =>
+  d && {
+    category: d.category,
+    ...(d.score !== undefined && { score: d.score }),
+    ...(d.valueScore !== undefined && { value_score: d.valueScore }),
+    ...(d.topKey && { top_key: d.topKey }),
+    question_set: QUESTION_SET,
+  };
+
 /** 결과를 봄(내 상품) 또는 홈 예시 카드를 봄(is_sample). 같은 판단·같은 답이면 한 번만 */
-export function trackDecisionViewed(verdict: Verdict, ctx: { decisionId: string; answers: Answers; rejudge?: boolean } | "sample") {
+export function trackDecisionViewed(verdict: Verdict, ctx: { decisionId: string; answers: object; rejudge?: boolean } | "sample", detail?: ViewDetail) {
   if (ctx === "sample") {
-    if (once("sample-view")) track("decision_viewed", { isSample: true }, { verdict: verdictCode(verdict) });
+    if (once("sample-view")) track("decision_viewed", { isSample: true }, { verdict: verdictCode(verdict), ...detailProps(detail) });
     return;
   }
   if (once(`view|${ctx.decisionId}|${JSON.stringify(ctx.answers)}`)) {
-    track("decision_viewed", real(ctx.decisionId, ctx.rejudge), { verdict: verdictCode(verdict) });
+    track("decision_viewed", real(ctx.decisionId, ctx.rejudge), { verdict: verdictCode(verdict), ...detailProps(detail) });
   }
 }
 

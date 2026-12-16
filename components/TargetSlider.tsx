@@ -12,7 +12,7 @@ type Props = {
   onChange: (percent: number) => void;
 };
 
-/** 기다려요 결과의 목표 가격 영역. 할인율 슬라이더 하나로 목표가를 정한다 */
+/** 기다려요 결과의 목표 가격 영역. 내림 폭 슬라이더 하나로 목표가를 정한다 */
 export function TargetSlider({ percent, target, savings, status, onChange }: Props) {
   const fill = ((percent - MIN_PERCENT) / (MAX_PERCENT - MIN_PERCENT)) * 100;
   return (
@@ -27,8 +27,8 @@ export function TargetSlider({ percent, target, savings, status, onChange }: Pro
       </p>
       <input
         type="range"
-        aria-label="할인율"
-        aria-valuetext={`${percent}% 할인, 목표 가격 ${formatPrice(target)}`}
+        aria-label="목표 가격 내림 폭"
+        aria-valuetext={`${percent}% 내려가면 목표 가격 ${formatPrice(target)}`}
         min={MIN_PERCENT}
         max={MAX_PERCENT}
         step={PERCENT_STEP}

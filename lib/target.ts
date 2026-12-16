@@ -13,7 +13,7 @@ export const clampTarget = (value: number, price: number) =>
 export const discountTarget = (price: number, percent: number) =>
   clampTarget(Math.floor((price * (100 - percent) + 50_000) / 100_000) * TARGET_STEP, price);
 
-/** 기본 목표가 = 15% 할인 */
+/** 기본 목표가 = 15% 내린 값 */
 export const defaultTarget = (price: number) => discountTarget(price, DEFAULT_PERCENT);
 
 /** 저장해 둔 목표가에 가장 가까운 슬라이더 위치(5% 단위, 5~50%) */

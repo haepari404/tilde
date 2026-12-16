@@ -32,13 +32,13 @@ test("code는 질문 안에서 겹치지 않고, 모든 질문에 '왜 물어요
     }
 });
 
-test("점수와 사용 횟수: 3번은 uses만, 4번은 점수 없음, 나머지는 points만", () => {
+test("점수와 사용 횟수: 3번은 uses만, 나머지는 points만, 4번은 몇 주 넘었어요만 날짜 없을 때 −1", () => {
   for (const c of CATEGORIES) {
     const [when, have, use, mind, budget] = questionsFor(c);
-    for (const q of [when, have, budget]) for (const o of q.options) assert.ok(o.points !== undefined && o.uses === undefined);
+    for (const q of [when, have, mind, budget]) for (const o of q.options) assert.ok(o.points !== undefined && o.uses === undefined);
     for (const o of use.options) assert.ok(o.uses !== undefined && o.points === undefined);
     assert.deepEqual(use.options.map((o) => o.code), ["often", "sometimes", "rarely"]);
-    for (const o of mind.options) assert.ok(o.points === undefined && o.uses === undefined);
+    assert.deepEqual(mind.options.map((o) => [o.code, o.points, o.pointsIfNoDate]), [["today", 0, undefined], ["days", 1, undefined], ["weeks", 1, -1]]);
   }
   assert.deepEqual(questionsFor("tech")[2].options.map((o) => o.uses), [600, 200, 30]);
   assert.deepEqual(questionsFor("beauty")[2].options.map((o) => o.uses), [120, 40, 15]);

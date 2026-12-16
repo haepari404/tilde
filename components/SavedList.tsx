@@ -5,7 +5,8 @@ import { trackSavedItemAction, trackSavedListViewed, type SavedAction } from "@/
 import { isDue } from "@/lib/due";
 import { formatPrice } from "@/lib/format";
 import { guessKind } from "@/lib/kind";
-import { answersOf, loadSaved, removeSaved, saveItem } from "@/lib/saved";
+import { viewable } from "@/lib/recheck";
+import { loadSaved, removeSaved, saveItem } from "@/lib/saved";
 import { mallLabel } from "@/lib/search";
 import type { SavedItem } from "@/lib/types";
 import { VERDICT_LABEL } from "@/lib/verdict";
@@ -82,8 +83,8 @@ export function SavedList() {
             <li key={item.id} className="border-t border-line py-3 first:mt-2">
               {/* 상품 정보 부분이 링크다. 누르면 저장된 결과 화면. 버튼과 링크는 링크 안에 넣을 수 없어서 아래 줄에 따로 둔다 */}
               <FromHomeLink
-                href={answersOf(item) ? `/saved?id=${item.id}` : `/try?id=${item.id}`}
-                onClick={() => act(answersOf(item) ? "view_result" : "rejudge", item)}
+                href={viewable(item) ? `/saved?id=${item.id}` : `/try?id=${item.id}`}
+                onClick={() => act(viewable(item) ? "view_result" : "rejudge", item)}
                 className="flex gap-3 rounded-lg"
               >
                 <Silhouette kind={guessKind(item.name)} className="h-14 w-12 shrink-0 rounded-lg" />

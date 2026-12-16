@@ -81,3 +81,51 @@ test("예전에 '기다려요'였던 언젠가 + 없어요 + 괜찮아요는 새
     assert.equal(card.chips.length, 3);
   }
 });
+
+// ---- 새 질문(qset 2)으로 저장한 상품 ----
+const v2answers = { when: "month", have: "none", use: "sometimes", mind: "today", budget: "tight" };
+const v2 = {
+  id: "n", name: "울 블렌드 크롭 가디건", price: 59000, mall: "무신사", category: "fashion", answers: v2answers, qset: 2,
+  reason: "저장할 때의 문장이에요", keys: ["when", "budget"], decidedAt: 1, verdict: "wait", targetPrice: 50000,
+} as SavedItem;
+const v2target = v2 as SavedItem & { targetPrice: number };
+
+test("새 상품: 저장 목록·저장된 결과는 다시 계산하지 않고 저장된 문장·강조를 그대로 보여준다", () => {
+  const [read] = parseSaved(JSON.stringify([v2])); // 저장했다가 읽어도 그대로
+  assert.equal(read.qset, 2);
+  const card = savedCard(read)!;
+  assert.deepEqual([card.verdict, card.reason], ["기다려요", "저장할 때의 문장이에요"]);
+  assert.deepEqual(card.highlight, [true, false, false, false, true]);
+  assert.deepEqual(card.chips, ["한 달 안에 쓸 거예요", "없어요", "가끔 입을 것 같아요", "오늘 처음 봤어요", "예산이 빠듯해요"]);
+  assert.equal(card.note, "50,000원 이하로 내려가면 그때 사도 괜찮아요. 가격은 직접 확인해 주세요");
+  assert.equal(savedCard({ ...v2, verdict: "buy", targetPrice: undefined })!.verdict, "지금 사요");
+});
+
+test("새 상품 다시 판단(질문 1개): 내려갔어요는 새 칩 5개 + 내려갔어요(강조), 그대로예요는 저장된 문장", () => {
+  assert.equal(recheckable(v2), true);
+  const dropped = recheckCard(v2target, "dropped");
+  assert.equal(dropped.verdict, "지금 사요");
+  assert.equal(dropped.reason, "목표가 50,000원보다 싸졌어요");
+  assert.equal(dropped.chips.length, 6);
+  assert.equal(dropped.chips[5], "목표가 이하로 내려갔어요");
+  assert.deepEqual(dropped.highlight, [false, false, false, false, false, true]);
+  const same = recheckCard(v2target, "same");
+  assert.deepEqual([same.verdict, same.reason], ["기다려요", "저장할 때의 문장이에요"]);
+  const saved = recheckSaved(v2target, "dropped", 9);
+  assert.deepEqual([saved.verdict, saved.qset, saved.reason], ["buy", 2, "저장할 때의 문장이에요"]);
+  assert.equal(savedCard(saved)!.reason, "목표가 50,000원보다 싸졌어요");
+});
+
+test("새 상품이어도 답이 망가졌으면(예전 상품도 아니면) 결과를 만들지 않는다", () => {
+  const broken = { ...v2, answers: { ...v2answers, use: "daily" } } as SavedItem;
+  assert.equal(savedCard(broken), null);
+  assert.equal(recheckable(broken), false);
+});
+
+test("예전 상품(qset 없음)은 예전 판정·칩·이유 그대로, 세일·시즌 칩은 그 사람이 고른 답이라 남긴다", () => {
+  const old = { ...wait, answers: { ...answers, sale: "세일이라 끌리는 거예요" } } as SavedItem;
+  const card = savedCard(old)!;
+  assert.deepEqual(card.chips, ["이번 시즌에 잘 쓸 것 같아요", "비슷한 게 없어요", "가격이 좀 비싸요", "세일이라 끌려요"]);
+  assert.equal(card.verdict, "기다려요");
+  assert.equal("tip" in card, false); // 세일 시기 문구는 어디에도 없다
+});
