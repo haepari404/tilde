@@ -73,7 +73,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           heading
           large
           verdict={verdict}
-          reason={verdict === "안 사도 돼요" ? `${reason}. ${item.mall === "기타" ? "저장해둔 곳에서" : `${item.mall} 찜에서`} 지워도 괜찮아요` : reason}
+          reason={reason}
           note={verdict === "기다려요" ? waitNote(target) : undefined}
           chips={chipsFor(category, answers)}
           highlight={highlightKeys(keys)}
