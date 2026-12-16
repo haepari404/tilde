@@ -75,7 +75,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           verdict={verdict}
           reason={reason}
           note={verdict === "기다려요" ? waitNote(target) : undefined}
-          chips={chipsFor(category, answers)}
+          chips={chipsFor(category, answers, item.name)}
           highlight={highlightKeys(keys)}
           item={item}
         />

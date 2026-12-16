@@ -21,7 +21,7 @@ const droppedReason = (target: number) => `목표가 ${formatPrice(target)}보�
 /** 결과 카드에 보여줄 내용 */
 export function recheckCard(item: SavedItem & { targetPrice: number }, answer: RecheckAnswer): Card {
   if (isV2(item)) {
-    const chips = chipsFor(item.category, item.answers);
+    const chips = chipsFor(item.category, item.answers, item.name);
     if (answer === "dropped") {
       // 새 칩 5개 뒤에 "내려갔어요"를 붙이고, 강조는 그 칩 하나
       return { verdict: "지금 사요", reason: droppedReason(item.targetPrice), chips: [...chips, "목표가 이하로 내려갔어요"], highlight: [...chips.map(() => false), true] };
@@ -58,7 +58,7 @@ export function savedCard(item: SavedItem): Card | null {
     return {
       verdict: item.verdict === "buy" ? "지금 사요" : "기다려요",
       reason: item.reason,
-      chips: chipsFor(item.category, item.answers),
+      chips: chipsFor(item.category, item.answers, item.name),
       highlight: highlightKeys(item.keys),
       note: item.verdict === "wait" && item.targetPrice !== undefined ? waitNote(item.targetPrice) : undefined,
     };

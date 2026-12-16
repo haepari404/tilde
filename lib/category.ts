@@ -12,7 +12,19 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 };
 
 /** 카테고리에 맞는 동사 어간 (패션 입을 / 뷰티 바를 / 그 밖 쓸). 질문·칩 문구에 쓴다 */
-export const verbFor = (category: Category): string => ({ fashion: "입을", beauty: "바를", tech: "쓸", living: "쓸", etc: "쓸" })[category];
+export const verbFor = (category: Category, name = ""): string => {
+  if (category === "fashion") {
+    // 신발·가방은 상품명 맨 뒤쪽 단어를 따른다 (니트 가방 → 들)
+    let verb = "입을";
+    let end = 0;
+    for (const [re, v] of [[SHOES, "신을"], [BAGS, "들"]] as const)
+      for (const m of name.matchAll(re)) if (m.index + m[0].length > end) [verb, end] = [v, m.index + m[0].length];
+    return verb;
+  }
+  return { beauty: "바를", tech: "쓸", living: "쓸", etc: "쓸" }[category];
+};
+const SHOES = /스니커즈|운동화|로퍼|부츠|샌들|슬리퍼|슈즈|구두|신발|힐(?=$|\s)/g;
+const BAGS = /가방|백팩|숄더백|토트백|크로스백|에코백|파우치|백(?=$|\s)/g;
 
 export const isCategory = (v: unknown): v is Category => (CATEGORIES as readonly unknown[]).includes(v);
 

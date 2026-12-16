@@ -69,7 +69,7 @@ export function TryFlow() {
   }, [waitingId]);
 
   const category = item ? (item.category ?? guessCategory(item.name)) : "etc";
-  const questions = questionsFor(category);
+  const questions = questionsFor(category, item?.name);
   const complete = questions.every((q) => answers[q.key]);
   let step = Number(params.get("step") ?? 0);
   if (!item || !Number.isInteger(step) || step < 0 || step > RESULT) step = 0;

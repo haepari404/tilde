@@ -5,9 +5,9 @@ import { questionsFor, type QuestionKey } from "./questions.ts";
 import type { AnswersV2 } from "./types.ts";
 
 /** 결과 카드의 칩 5개 (질문 순서: 언제, 가진 것, 가격(사용 빈도), 마음, 예산). 내가 고른 답을 말로 풀어 쓴다 */
-export function chipsFor(category: Category, a: AnswersV2): string[] {
+export function chipsFor(category: Category, a: AnswersV2, name?: string): string[] {
   const have = questionsFor(category)[1].options.find((o) => o.code === a.have)!.label;
-  const v = verbFor(category);
+  const v = verbFor(category, name);
   return [
     { now: `이번 주에 ${v} 거예요`, month: `한 달 안에 ${v} 거예요`, none: `${v} 날은 안 정했어요` }[a.when]!,
     have,

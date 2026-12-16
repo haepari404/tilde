@@ -23,7 +23,7 @@ export function SampleCard() {
     <section className="px-5 pb-6 pt-1">
       <h2 className="text-lg font-extrabold">이렇게 정해 줘요</h2>
       <div className="mt-3">
-        <DecisionCard verdict={verdict} reason={reason} note={waitNote(defaultTarget(SAMPLE.price))} chips={chipsFor("fashion", ANSWERS)} highlight={highlightKeys(keys)} item={SAMPLE} badge="예시" />
+        <DecisionCard verdict={verdict} reason={reason} note={waitNote(defaultTarget(SAMPLE.price))} chips={chipsFor("fashion", ANSWERS, SAMPLE.name)} highlight={highlightKeys(keys)} item={SAMPLE} badge="예시" />
       </div>
     </section>
   );

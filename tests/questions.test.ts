@@ -51,3 +51,12 @@ test("1번 질문 제목은 카테고리 동사를 따른다 (니트=입을, 립
   assert.equal(questionsFor("beauty")[0].title, "언제 바를 것 같아요?");
   for (const c of ["tech", "living", "etc"] as const) assert.equal(questionsFor(c)[0].title, "언제 쓸 것 같아요?");
 });
+
+test("신발은 '신을', 가방은 '들', 맨 뒤 단어를 따르고 나머지 패션은 '입을'", () => {
+  const t = (n: string) => questionsFor("fashion", n)[0].title;
+  assert.equal(t("나이키 운동화"), "언제 신을 것 같아요?");
+  assert.equal(t("레더 토트백"), "언제 들 것 같아요?");
+  assert.equal(t("니트 가방"), "언제 들 것 같아요?");
+  assert.equal(t("니트"), "언제 입을 것 같아요?");
+  assert.equal(questionsFor("beauty", "가방 립")[0].title, "언제 바를 것 같아요?");
+});
