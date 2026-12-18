@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "틸다",
-  description: "찜해 둔 상품, 질문 5개로 살지 말지 정해 줘요",
+  description: "찜해 둔 상품, 살지 말지 같이 봐요",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#151113" };

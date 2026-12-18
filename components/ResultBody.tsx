@@ -5,6 +5,7 @@ import { formatPrice } from "@/lib/format";
 import type { Card } from "@/lib/card";
 import type { Category } from "@/lib/category";
 import type { Item } from "@/lib/types";
+import { Chevron } from "./ui";
 import { VerdictCard } from "./VerdictCard";
 
 /** 결과 화면의 본문: 판정 카드 + 상품 카드(펼쳐 보기, 버튼). 방금 판정과 저장한 결과가 같이 쓴다 */
@@ -27,7 +28,7 @@ export function ResultBody({ item, category, card, onExpand, children }: { item:
                 setOpen(!open);
               }} className="flex h-[39px] w-full items-center justify-between text-[14px] text-sub">
               왜 이렇게 나왔는지 {open ? "접기" : "펼쳐 보기"}
-              <span aria-hidden>{open ? "▴" : "▾"}</span>
+              <Chevron dir={open ? "up" : "down"} />
             </button>
             {open && (
               <ul className="space-y-3 pb-3">

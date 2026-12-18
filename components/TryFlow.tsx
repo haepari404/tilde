@@ -13,7 +13,7 @@ import { goHome } from "@/lib/nav";
 import { CategorySheet } from "./CategorySheet";
 import { ItemForm } from "./ItemForm";
 import { ResultView } from "./ResultView";
-import { Header } from "./ui";
+import { Chevron, Header } from "./ui";
 
 // 단계는 주소의 ?step= 에 둔다. 0=직접 입력, 1~4=질문, 5=결과
 const COUNT = 4;
@@ -98,7 +98,7 @@ export function TryFlow() {
         <div className="space-y-4 px-[18px] pt-4 pb-10">
           <button type="button" aria-expanded onClick={() => goHome(router)} className="flex min-h-[46px] w-full items-center justify-between rounded-2xl border border-line bg-surface px-[15px] text-xs font-bold text-sub">
             사진이 없다면 직접 입력하기
-            <span aria-hidden>▴</span>
+            <Chevron dir="up" />
           </button>
           <ItemForm key={item?.id ?? "new"} initial={item} onSubmit={submitItem} />
         </div>

@@ -9,7 +9,8 @@ import { SavedCardRow } from "./SavedCardRow";
 import { Toast } from "./Toast";
 import { UndoToast } from "./UndoToast";
 import { useSaved } from "./useSaved";
-import { Header } from "./ui";
+import { Chevron, Header, primaryClass } from "./ui";
+import { formatPrice } from "@/lib/format";
 
 export function Home() {
   const { items, now, removed, expireUndo, act, remove, undo } = useSaved();
@@ -18,25 +19,26 @@ export function Home() {
   const due = now ? items.find((item) => isDue(item, now)) : undefined;
 
   return (
-    <div className="pb-10">
+    <div className="flex flex-1 flex-col pb-6">
       <Toast />
       {removed && <UndoToast removed={removed} onUndo={() => undo(removed)} onExpire={expireUndo} />}
       <Header count={items.length} />
-      <div className="px-[18px] pt-4">
+      <div className="flex flex-1 flex-col px-[18px] pt-4">
         {due && (
           <section aria-label="다시 물어볼 상품" className="mb-2.5 rounded-2xl bg-verdict-wait/16 px-4 py-[15px]">
-            <div className="flex items-center justify-between text-xs font-bold text-verdict-wait">
-              <p>이틀 전 담아 둔 상품</p>
-              <button type="button" className="min-h-9 pl-3" onClick={() => remove(due)}>
-                이제 안 살래요
-              </button>
+            <p className="text-xs font-bold text-verdict-wait">아직 생각나요?</p>
+            <div className="mt-1.5 flex items-start justify-between gap-3 text-base">
+              <p className="min-w-0 font-bold break-words">
+                {due.mall} · {due.name}
+              </p>
+              <p className="shrink-0 text-sub">{formatPrice(due.price)}</p>
             </div>
-            <p className="mt-1 text-base font-bold break-words">
-              &quot;{due.mall} · {due.name}&quot;, 아직 생각나요?
-            </p>
-            <FromHomeLink href={`/try?id=${due.id}`} onClick={() => act("rejudge", due)} className="mt-2.5 flex min-h-10 items-center justify-center rounded-full border border-verdict-wait text-xs font-bold text-verdict-wait">
+            <FromHomeLink href={`/try?id=${due.id}`} onClick={() => act("rejudge", due)} className="mt-3 flex min-h-10 items-center justify-center rounded-full border border-verdict-wait text-xs font-bold text-verdict-wait">
               지금 다시 결정하기
             </FromHomeLink>
+            <button type="button" className="mt-1 flex min-h-9 w-full items-center justify-center text-xs text-sub underline" onClick={() => remove(due)}>
+              이제 안 살래요
+            </button>
           </section>
         )}
 
@@ -70,14 +72,9 @@ export function Home() {
         </button>
         {notice && (
           <p role="status" className="mt-2 text-center text-xs text-sub">
-            사진 읽기는 준비 중이에요. 아래에서 직접 입력해 주세요
+            사진 읽기는 준비 중이에요. 아래 버튼으로 직접 입력해 주세요
           </p>
         )}
-
-        <FromHomeLink href="/try" onClick={trackCtaClicked} className="mt-4 flex min-h-[46px] items-center justify-between rounded-2xl border border-line bg-surface px-[15px] text-xs font-bold text-sub">
-          사진이 없다면 직접 입력하기
-          <span aria-hidden>▾</span>
-        </FromHomeLink>
 
         {items.length === 0 ? (
           <p className="mt-6 text-center text-xs text-sub">아직 담아 둔 상품이 없어서 판정 후 여기에 차곡차곡 쌓여요</p>
@@ -86,7 +83,8 @@ export function Home() {
             <div className="flex items-center justify-between text-xs font-bold">
               <h2>다시 볼 상품</h2>
               <Link href="/saved" className="flex min-h-9 items-center text-sub">
-                전체 보기 →
+                전체 보기
+                <Chevron dir="right" />
               </Link>
             </div>
             <div className="mt-1">
@@ -94,6 +92,12 @@ export function Home() {
             </div>
           </section>
         )}
+
+        <div className="mt-auto pt-6">
+          <FromHomeLink href="/try" onClick={trackCtaClicked} className={primaryClass}>
+            직접 입력하기
+          </FromHomeLink>
+        </div>
       </div>
     </div>
   );

@@ -18,6 +18,16 @@ export const verdictCard: Record<Verdict, string> = {
   "안 사도 돼요": "verdict-card-skip",
 };
 
+/** 화살표는 글자 대신 선 아이콘 */
+const CHEVRON = { left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7" };
+export function Chevron({ dir, className = "size-4" }: { dir: keyof typeof CHEVRON; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={`${className} shrink-0 fill-none stroke-current`} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={CHEVRON[dir]} />
+    </svg>
+  );
+}
+
 /** 위쪽 줄: 로고와 "다시 볼 상품 N". count를 주면 그 값을 쓰고, 0이면 버튼을 숨긴다 */
 export function Header({ active = false, count, onBack }: { active?: boolean; count?: number; onBack?: () => void }) {
   const [stored, setStored] = useState(0);
@@ -28,9 +38,7 @@ export function Header({ active = false, count, onBack }: { active?: boolean; co
       <div className="flex items-center gap-1">
         {onBack && (
           <button type="button" aria-label="뒤로 가기" onClick={onBack} className="-ml-2.5 flex size-9 items-center justify-center">
-            <svg viewBox="0 0 24 24" aria-hidden className="size-6 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
+            <Chevron dir="left" className="size-6" />
           </button>
         )}
         <Link href="/" className="flex h-9 items-center text-lg font-bold text-logo">

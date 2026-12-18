@@ -55,7 +55,7 @@ export const RULES: (Result & { when: (a: Answers) => boolean })[] = [
     when: (a) => a.when === "이번 주" && a.similar === "없어요" && a.price === "좀 비싸요",
     verdict: "지금 사요",
     keys: ["when", "similar"],
-    reason: "바로 쓸 거라면, 기다리는 동안 못 쓰는 게 더 아까워요",
+    reason: "바로 쓸 거라면, 지금 들여서 바로 쓰는 게 좋아요",
   },
   {
     when: (a) => a.price === "좀 비싸요",
@@ -82,7 +82,7 @@ export function judge(answers: Answers): Result {
 const LABELS: { [K in keyof Answers]: Record<Answers[K], string> } = {
   when: WHEN_TEXT,
   similar: { 없어요: "비슷한 게 없어요", "비슷한 게 있어요": "비슷한 게 있어요" },
-  price: { 괜찮아요: "가격은 적당해요", "좀 비싸요": "가격이 좀 비싸요" },
+  price: { 괜찮아요: "가격은 적당해요", "좀 비싸요": "가격은 살짝 고민돼요" },
   sale: { "그래도 갖고 싶어요": "세일이 끝나도 갖고 싶어요", "세일이라 끌리는 거예요": "세일이라 끌려요" },
 };
 

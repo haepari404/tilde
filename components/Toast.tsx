@@ -18,7 +18,7 @@ export function Toast() {
 
   if (!message) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-50 flex justify-center px-5">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6rem)] z-50 flex justify-center px-5">
       <p role="status" className="rounded-full border border-line bg-surface-2 px-4 py-2.5 text-sm font-bold text-ink">
         {message}
       </p>

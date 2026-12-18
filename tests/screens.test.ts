@@ -32,7 +32,7 @@ test("없어진 '세일 기다리는 중'으로 저장한 상품은 '좀 비싸�
   const answers = { when: "이번 시즌", similar: "없어요", price: "세일 기다리는 중" };
   const [item] = parseSaved(JSON.stringify([{ id: "old", name: "니트", price: 59000, mall: "무신사", verdict: "wait", decidedAt: 1, answers }]));
   assert.deepEqual(answersOf(item), { ...answers, price: "좀 비싸요", sale: "그래도 갖고 싶어요" });
-  assert.equal(answerLabels(answersOf(item)!, false)[2], "가격이 좀 비싸요");
+  assert.equal(answerLabels(answersOf(item)!, false)[2], "가격은 살짝 고민돼요");
 });
 
 test("4번째 질문 전에 저장한 상품: sale은 '그래도 갖고 싶어요'로 판단하고 4번째 칩은 보이지 않는다", () => {

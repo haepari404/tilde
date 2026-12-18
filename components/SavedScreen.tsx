@@ -28,14 +28,22 @@ export function SavedScreen() {
 const FILTERS: [SavedVerdict | "all", string][] = [
   ["all", "전체"],
   ["buy", "지금 사도"],
-  ["wait", "조금 기다려도"],
+  ["wait", "기다려도"],
   ["skip", "안 사도"],
 ];
 
+/** 목록의 묶음 순서 */
+const GROUPS: SavedVerdict[] = ["wait", "buy", "skip"];
+/** 상품이 이보다 적으면 필터 칩을 숨긴다 */
+const FILTER_FROM = 4;
+
 function List() {
-  const { items, removed, expireUndo, act, undo } = useSaved();
+  const { items, now, removed, expireUndo, act, undo } = useSaved();
   const [filter, setFilter] = useState<SavedVerdict | "all">("all");
-  const shown = items.filter((item) => filter === "all" || item.verdict === filter);
+  const filtering = items.length >= FILTER_FROM;
+  const groups = GROUPS.filter((v) => !filtering || filter === "all" || filter === v)
+    .map((verdict) => ({ verdict, list: items.filter((item) => item.verdict === verdict) }))
+    .filter((group) => group.list.length > 0);
 
   return (
     <div className="pb-10">
@@ -44,27 +52,36 @@ function List() {
       <Header active count={items.length} />
       <div className="px-[18px] pt-4">
         <h1 className="sr-only">다시 볼 상품</h1>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="판정으로 고르기">
-          {FILTERS.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-              className={`min-h-9 rounded-full border px-3 text-xs font-bold ${filter === key ? "border-pink bg-pink text-bg" : "border-line bg-surface text-sub"}`}
-            >
-              {key === "all" ? `${label} ${items.length}` : label}
-            </button>
+        {filtering && (
+          <div className="mb-4 flex flex-wrap gap-1.5" role="group" aria-label="판정으로 고르기">
+            {FILTERS.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={filter === key}
+                onClick={() => setFilter(key)}
+                className={`min-h-9 rounded-full border px-3 text-xs font-bold ${filter === key ? "border-pink bg-pink text-bg" : "border-line bg-surface text-sub"}`}
+              >
+                {key === "all" ? `${label} ${items.length}` : label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="space-y-5">
+          {groups.map(({ verdict, list }) => (
+            <section key={verdict}>
+              <h2 className="mb-2 text-xs font-bold text-sub">{FILTERS.find(([key]) => key === verdict)![1]}</h2>
+              <ul className="space-y-2.5">
+                {list.map((item) => (
+                  <li key={item.id}>
+                    <SavedCardRow item={item} due={!!now && isDue(item, now)} onOpen={(view) => act(view ? "view_result" : "rejudge", item)} />
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
-        <ul className="mt-4 space-y-2.5">
-          {shown.map((item) => (
-            <li key={item.id}>
-              <SavedCardRow item={item} onOpen={(view) => act(view ? "view_result" : "rejudge", item)} />
-            </li>
-          ))}
-        </ul>
-        {shown.length === 0 && <p className="py-8 text-center text-xs text-sub">여기에는 아직 담아 둔 상품이 없어요</p>}
+        {groups.length === 0 && <p className="py-8 text-center text-xs text-sub">여기에는 아직 담아 둔 상품이 없어요</p>}
         <Link href="/" className={`${primaryClass} mt-4`}>
           새 상품 물어보기
         </Link>
