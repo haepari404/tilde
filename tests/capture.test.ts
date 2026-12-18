@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanItems } from "../lib/capture.ts";
+import { cleanItems, DEVICE_DAILY_CAP, nextCount } from "../lib/capture.ts";
 
 const item = (extra: object) => ({ name: "니트", price: 59000, mall: "무신사", category: "fashion", ...extra });
 
@@ -19,4 +19,13 @@ test("이름은 다듬어 60자까지, 빈 이름은 버리고 최대 5개", () 
   assert.deepEqual(cleanItems([item({ name: "   " }), item({ name: 3 }), null]), []);
   assert.equal(cleanItems(Array.from({ length: 7 }, () => item({}))).length, 5);
   assert.deepEqual(cleanItems("상품"), []);
+});
+
+test("기기 하루 횟수: 같은 날은 하나씩, 날짜가 바뀌거나 값이 이상하면 1부터", () => {
+  assert.deepEqual(nextCount(null, "2026-12-19"), { day: "2026-12-19", n: 1 });
+  assert.deepEqual(nextCount({ day: "2026-12-19", n: 3 }, "2026-12-19"), { day: "2026-12-19", n: 4 });
+  assert.deepEqual(nextCount({ day: "2026-12-18", n: 20 }, "2026-12-19"), { day: "2026-12-19", n: 1 });
+  for (const bad of [{ day: "2026-12-19", n: "3" }, { day: "2026-12-19", n: -5 }, "x"]) assert.equal(nextCount(bad, "2026-12-19").n, 1);
+  assert.equal(DEVICE_DAILY_CAP, 20);
+  assert.ok(nextCount({ day: "d", n: DEVICE_DAILY_CAP }, "d").n > DEVICE_DAILY_CAP);
 });

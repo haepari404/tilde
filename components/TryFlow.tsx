@@ -10,6 +10,7 @@ import { trackCategoryChanged, trackProductSubmitted, trackQuestionAnswered } fr
 import { formatPrice } from "@/lib/format";
 import { priceRange, shopCode } from "@/lib/tracking";
 import { goHome } from "@/lib/nav";
+import { CaptureReading } from "./CaptureReading";
 import { CategorySheet } from "./CategorySheet";
 import { ItemForm } from "./ItemForm";
 import { ResultView } from "./ResultView";
@@ -85,6 +86,9 @@ export function TryFlow() {
   }
 
   if (againId) return null;
+
+  // 사진 읽기는 숫자 단계와 따로 (/try?step=read)
+  if (params.get("step") === "read") return <CaptureReading onDone={() => go(0)} />;
 
   const question = step >= 1 && step < RESULT ? questions[step - 1] : null;
 

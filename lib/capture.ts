@@ -39,3 +39,15 @@ export function cleanItems(raw: unknown): CaptureItem[] {
   }
   return items;
 }
+
+/** 고른 사진을 /try로 넘길 때 쓰는 sessionStorage 키 */
+export const CAPTURE_KEY = "tilde.capture";
+/** 기기별 하루 사용 횟수를 두는 localStorage 키 */
+export const CAPTURE_COUNT_KEY = "tilde.captureCount";
+export const DEVICE_DAILY_CAP = 20;
+
+/** 이번 시도까지 센 오늘(KST)의 횟수. 날짜가 바뀌었거나 저장된 값이 이상하면 1부터 */
+export function nextCount(stored: unknown, today: string): { day: string; n: number } {
+  const { day, n } = (stored ?? {}) as { day?: unknown; n?: unknown };
+  return { day: today, n: day === today && Number.isInteger(n) && (n as number) > 0 ? (n as number) + 1 : 1 };
+}

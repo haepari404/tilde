@@ -2,8 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { trackCtaClicked, trackHomeViewed } from "@/lib/analytics";
+import { CAPTURE_KEY } from "@/lib/capture";
 import { isDue } from "@/lib/due";
+import { shrinkImage } from "@/lib/image";
+import { markFromHome } from "@/lib/nav";
 import { FromHomeLink } from "./FromHomeLink";
 import { SavedCardRow } from "./SavedCardRow";
 import { Toast } from "./Toast";
@@ -14,7 +18,23 @@ import { formatPrice } from "@/lib/format";
 
 export function Home() {
   const { items, now, removed, expireUndo, act, remove, undo } = useSaved();
-  const [notice, setNotice] = useState(false);
+  const router = useRouter();
+
+  async function pick(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // 같은 사진을 다시 골라도 반응하게
+    if (!file) return;
+    const image = await shrinkImage(file);
+    let stored = false;
+    try {
+      if (image) {
+        sessionStorage.setItem(CAPTURE_KEY, image);
+        stored = true;
+      }
+    } catch {}
+    markFromHome();
+    router.push(stored ? "/try?step=read" : "/try?capture=fail");
+  }
   useEffect(() => trackHomeViewed(), []);
   const due = now ? items.find((item) => isDue(item, now)) : undefined;
 
@@ -45,8 +65,9 @@ export function Home() {
         <h1 className="text-2xl font-bold">살까~ 말까~</h1>
         <p className="mt-1 text-base text-sub">장바구니 앞에서 멈춘 상품, 같이 봐요</p>
 
-        {/* 사진에서 읽는 기능은 아직 없다. 누르면 안내만 한다 */}
-        <button type="button" onClick={() => setNotice(true)} className="mt-11 flex w-full flex-col items-center rounded-2xl border border-dashed border-line bg-surface-2 px-[18px] pt-6 pb-5">
+        {/* 파일 창은 브라우저가 자동으로 열지 못하게 해서 홈에서 바로 고른다 */}
+        <label className="mt-11 flex w-full cursor-pointer flex-col items-center rounded-2xl border border-dashed border-line bg-surface-2 px-[18px] pt-6 pb-5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-text">
+          <input type="file" accept="image/*" className="sr-only" onChange={pick} />
           {/* Figma 104:17 */}
           <span aria-hidden className="relative block h-[92px] w-[152px]">
             <span className="absolute top-2 left-1.5 flex h-20 w-[94px] -rotate-7 flex-col justify-between rounded-2xl border border-art-line bg-art-surface p-2.5">
@@ -69,12 +90,8 @@ export function Home() {
           </span>
           <span className="mt-3.5 text-base font-bold text-pink">사진 고르기</span>
           <span className="mt-1 text-xs text-sub">29CM · 무신사 · 지그재그 · 오늘의집</span>
-        </button>
-        {notice && (
-          <p role="status" className="mt-2 text-center text-xs text-sub">
-            사진 읽기는 준비 중이에요. 아래 버튼으로 직접 입력해 주세요
-          </p>
-        )}
+        </label>
+        <p className="mt-2 text-center text-xs text-sub">사진은 상품 정보를 읽는 데만 쓰고 저장하지 않아요</p>
 
         {items.length === 0 ? (
           <p className="mt-6 text-center text-xs text-sub">아직 담아 둔 상품이 없어서 판정 후 여기에 차곡차곡 쌓여요</p>
