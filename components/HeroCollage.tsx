@@ -1,8 +1,9 @@
 import type { Kind } from "@/lib/kind";
 
 // 결론 카드와 예시 카드의 오려 붙인 상품 실루엣. 외부 이미지 없이 SVG로만 그린다.
-export const CREAM = "#f6eedc";
-export const INK = "#17171a";
+// 색은 토큰을 따른다
+export const CREAM = "var(--color-surface-2)";
+export const INK = "var(--color-sub)";
 
 type Point = [number, number];
 
@@ -122,10 +123,10 @@ export function RoughFilter() {
 export function Piece({ kind, transform }: { kind: SilhouetteKind; transform?: string }) {
   return (
     <g transform={transform} filter="url(#paper-rough)">
-      <g fill={INK}>
+      <g style={{ fill: INK }}>
         {SHAPES[kind].map((d) => <path key={d} d={d} />)}
       </g>
-      <g fill={CREAM}>
+      <g style={{ fill: CREAM }}>
         <Gaps kind={kind} />
       </g>
     </g>

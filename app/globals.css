@@ -1,18 +1,57 @@
 @import "tailwindcss";
 
+/* 색은 여기서만 정한다. 밝은 테마는 나중에 이 값들만 바꿔 끼우면 된다 */
 @theme {
-  --color-brand: #d12265;
-  --color-blush: #fbe0f1;
-  --color-ink: #17171a;
-  --color-sub: #6f6f78;
-  --color-line: #e6e6ea;
-  --color-soft: #f4f4f6;
-  /* v2 시안(Figma) 값 */
-  --color-mag: #ad2758;
-  --color-mag-soft: #fbe6ee;
-  --color-hint: #a8a8b0;
-  --color-photo: #e7e2db;
-  --font-sans: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --color-bg: #161114;
+  --color-surface: #20181d;
+  --color-surface-2: #2b1e26;
+  --color-text: #faf5f8;
+  --color-sub: #b8a3ae;
+  --color-line: #3a2c34;
+  --color-pink: #f45b96;
+  --color-on-pink: #ffffff;
+  /* 판정 3단계: 같은 로즈를 흰색에 섞은 단계 */
+  --color-verdict-buy: #f45b96;
+  --color-verdict-wait: #f9a5c5;
+  --color-verdict-skip: #fcd6e5;
+  /* 예전 이름 → 새 토큰 */
+  --color-brand: var(--color-pink);
+  --color-ink: var(--color-text);
+  --color-soft: var(--color-surface-2);
+  /* 홈·질문 화면의 마젠타 그림 (hero-top.svg 배경과 같다) */
+  --color-hero: #ad2758;
+  --color-hero-text: #fff8e7;
+
+  /* 글꼴은 Pretendard 하나 */
+  --font-sans: "Pretendard Variable", Pretendard, sans-serif;
+
+  /* 글자 크기 4단계: 24 / 17 / 15 / 13 */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.0625rem;
+  --text-xl--line-height: 1.45;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.33;
+
+  /* 굵기는 Regular / Bold 둘 */
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+
+  /* 모서리는 8 / 16 / full */
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 16px;
 }
 
 html,
@@ -21,21 +60,23 @@ body {
   padding: 0;
 }
 
-/* 데스크톱에서 앱 폭 바깥은 연한 회색. 앱 열(main)은 흰색 */
+/* 데스크톱에서 앱 폭 바깥은 surface, 앱 열(main)은 bg */
 html {
-  background: #f0f0f2;
+  background: var(--color-surface);
+  color-scheme: dark;
 }
 
 body {
   background: transparent;
-  color: var(--color-ink);
+  color: var(--color-text);
+  font-size: var(--text-base);
   word-break: keep-all;
 }
 
-/* 포커스는 파란 기본 테두리 대신 검정 2px */
+/* 포커스는 파란 기본 테두리 대신 글자색 2px */
 :focus-visible,
 input:focus {
-  outline: 2px solid #000;
+  outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
 

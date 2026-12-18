@@ -15,7 +15,7 @@ import { HelpfulRow } from "./HelpfulRow";
 import { mallLabel } from "@/lib/search";
 import { goHome } from "@/lib/nav";
 import { queueToast } from "@/lib/toast";
-import { BottomBar, pillClass } from "./ui";
+import { BottomBar, primaryClass, verdictTone } from "./ui";
 
 export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { item: Item; answers: AnswersV2; decisionId: string; onRestart: () => void; rejudge?: boolean }) {
   const router = useRouter();
@@ -71,18 +71,18 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
     <>
       <div className="px-5 pt-1 pb-2">
         <h1 className="text-2xl leading-[1.28] font-black">이 상품, 이렇게 봤어요.</h1>
-        <p className="mt-2 text-[15px] leading-normal text-sub">
+        <p className="mt-2 text-base leading-normal text-sub">
           {lead}
-          <strong className="font-bold text-mag">{accent}</strong>
+          <strong className="font-bold text-pink">{accent}</strong>
         </p>
 
         {/* 기울어진 카드 한 장: 그림, 작은 라벨, 판정 한 줄, 날짜 */}
-        <div className="mt-6 -rotate-3 rounded-[20px] border border-line bg-white px-5 pt-5 pb-[22px] text-center">
+        <div className="mt-6 -rotate-3 rounded-2xl border border-line bg-surface px-5 pt-5 pb-[22px] text-center">
           <Silhouette kind={guessKind(item.name)} className="h-[280px] w-full rounded-xl" />
-          <p className="mt-3 truncate text-[13px] text-sub">
+          <p className="mt-3 truncate text-xs text-sub">
             {item.name} · {item.mall}
           </p>
-          <p className="mt-3 text-[22px] leading-snug font-black text-mag">{VERDICT_LABEL[verdict]}.</p>
+          <p className={`mt-3 text-2xl leading-snug font-bold ${verdictTone[verdict]}`}>{VERDICT_LABEL[verdict]}.</p>
           <p className="mt-3 text-sm text-sub">
             {verdict === "기다려요" ? "이틀 뒤 다시 물어봐요" : `${now.getMonth() + 1}월 ${now.getDate()}일에 정했어요`}
           </p>
@@ -100,12 +100,12 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
 
       <BottomBar>
         {verdict === "지금 사요" && (
-          <BuyLink name={item.name} mall={item.mall} label={`${mallLabel(item.mall)}에서 보러 가기`} onClick={() => act("shop")} className={pillClass} />
+          <BuyLink name={item.name} mall={item.mall} label={`${mallLabel(item.mall)}에서 보러 가기`} onClick={() => act("shop")} className={primaryClass} />
         )}
         {verdict === "기다려요" && (
           <button
             type="button"
-            className={pillClass}
+            className={primaryClass}
             disabled={saved === "yes"}
             onClick={() => {
               act("save");
@@ -118,7 +118,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
         {verdict === "안 사도 돼요" && (
           <button
             type="button"
-            className={pillClass}
+            className={primaryClass}
             onClick={() => {
               act("retry");
               onRestart();

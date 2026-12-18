@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES, CATEGORY_LABEL, guessCategory, withRo, type Category } from "@/lib/category";
 import { MALLS, type Item, type Mall } from "@/lib/types";
-import { BottomBar, pillClass } from "./ui";
+import { BottomBar, primaryClass } from "./ui";
 
-const field = "mt-2 h-13 w-full rounded-xl border border-line px-4 text-base text-ink placeholder:text-hint";
+const field = "mt-2 h-13 w-full rounded-xl border border-line px-4 text-lg text-ink placeholder:text-sub";
 
 export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit: (item: Item, categorySource: "auto" | "manual") => void }) {
   const [name, setName] = useState(initial?.name ?? "");
@@ -52,13 +52,13 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
           tabIndex={-1}
           className="flex w-full items-center gap-3.5 rounded-2xl border-[1.2px] border-ink p-3.5 text-left"
         >
-          <span aria-hidden className="relative h-[82px] w-[52px] shrink-0 overflow-hidden rounded-lg border border-line bg-white">
-            <span className="absolute top-[7px] left-[9px] text-[11px] font-bold">찜</span>
-            <span className="absolute top-[27px] left-[9px] size-8 rounded-md bg-photo" />
+          <span aria-hidden className="relative h-[82px] w-[52px] shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
+            <span className="absolute top-[7px] left-[9px] text-xs font-bold">찜</span>
+            <span className="absolute top-[27px] left-[9px] size-8 rounded-md bg-line" />
           </span>
           <span className="flex min-w-0 flex-col gap-[3px]">
             <span className="text-base font-bold">찜 화면 캡처 넣기</span>
-            <span className="text-[13px] text-sub">상품명, 가격, 쇼핑몰을 읽어 와요</span>
+            <span className="text-xs text-sub">상품명, 가격, 쇼핑몰을 읽어 와요</span>
           </span>
         </button>
         <p className="text-xs text-sub">캡처는 상품 정보를 읽는 데만 쓰고 저장하지 않아요</p>
@@ -85,7 +85,7 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
                       setManual(true);
                       setOpen(false);
                     }}
-                    className={`min-h-11 rounded-full px-3.5 text-xs font-bold ${c === category ? "bg-ink text-white" : "bg-soft text-sub"}`}
+                    className={`min-h-11 rounded-full px-3.5 text-xs font-bold ${c === category ? "bg-pink text-bg" : "bg-soft text-sub"}`}
                   >
                     {CATEGORY_LABEL[c]}
                   </button>
@@ -111,7 +111,7 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
             onChange={(e) => setPrice(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 8))}
           />
         </label>
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-2 text-sm font-bold">쇼핑몰</legend>
           <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
             {MALLS.map((m) => (
@@ -120,8 +120,8 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
                 type="button"
                 aria-pressed={mall === m}
                 onClick={() => setMall(m)}
-                className={`h-11 shrink-0 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap ${
-                  mall === m ? "border-ink bg-soft text-ink" : "border-line text-sub"
+                className={`h-11 shrink-0 rounded-full border px-3 text-xs font-medium whitespace-nowrap ${
+                  mall === m ? "border-pink bg-pink text-bg" : "border-line text-sub"
                 }`}
               >
                 {m}
@@ -131,7 +131,7 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
         </fieldset>
       </div>
       <BottomBar>
-        <button type="submit" disabled={!valid} className={pillClass}>
+        <button type="submit" disabled={!valid} className={primaryClass}>
           다음
         </button>
       </BottomBar>

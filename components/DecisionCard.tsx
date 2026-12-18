@@ -5,9 +5,9 @@ import { VERDICT_LABEL, type Verdict } from "@/lib/verdict";
 import { Silhouette } from "./HeroCollage";
 
 const STAMP: Record<Verdict, string> = {
-  "지금 사요": "border-brand text-brand",
-  기다려요: "border-brand text-brand",
-  "안 사도 돼요": "border-ink text-ink",
+  "지금 사요": "border-verdict-buy text-verdict-buy",
+  기다려요: "border-verdict-wait text-verdict-wait",
+  "안 사도 돼요": "border-verdict-skip text-verdict-skip",
 };
 
 type Props = {
@@ -32,7 +32,7 @@ export function DecisionCard({ verdict, reason, note, chips, highlight, item, ba
   const Stamp = heading ? "h1" : "p";
   return (
     <div className="relative rounded-2xl border border-line p-4">
-      {badge && <span className="absolute top-3 right-3 rounded-md bg-soft px-1.5 py-0.5 text-[11px] font-bold text-sub">{badge}</span>}
+      {badge && <span className="absolute top-3 right-3 rounded-md bg-soft px-1.5 py-0.5 text-xs font-bold text-sub">{badge}</span>}
       <div className={`inline-block -rotate-3 rounded-xl p-0.5 ${large ? "border-4" : "border-[3px]"} ${STAMP[verdict]}`}>
         <Stamp
           className={`rounded-lg border-2 border-dashed border-current font-black whitespace-nowrap ${large ? "px-3.5 py-1.5 text-xl" : "px-2.5 py-1 text-base"}`}
@@ -44,7 +44,7 @@ export function DecisionCard({ verdict, reason, note, chips, highlight, item, ba
       {note && <p className="mt-1.5 text-sm text-sub">{note}</p>}
       <ul aria-label="내가 고른 답" className="mt-2 flex flex-wrap gap-1.5">
         {chips.map((chip, i) => (
-          <li key={chip} className={`rounded-full px-2.5 py-1 text-xs font-bold ${highlight?.[i] ? "bg-brand/10 text-[#AD2758]" : "bg-soft text-ink"}`}>
+          <li key={chip} className={`rounded-full px-2.5 py-1 text-xs font-bold ${highlight?.[i] ? "bg-soft text-pink" : "bg-soft text-ink"}`}>
             {chip}
           </li>
         ))}

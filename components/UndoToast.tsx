@@ -17,7 +17,7 @@ export function UndoToast({ removed, onUndo, onExpire }: { removed: object; onUn
   return (
     // 홈 하단 버튼 영역(BottomBar) 바로 위
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+5rem)] z-50 flex justify-center px-5">
-      <div role="status" className="pointer-events-auto flex items-center gap-3 rounded-full bg-ink pl-4 pr-2 text-sm text-white shadow-lg">
+      <div role="status" className="pointer-events-auto flex items-center gap-3 rounded-full border border-line bg-surface-2 pl-4 pr-2 text-sm text-ink">
         <p className="font-bold">목록에서 뺐어요</p>
         <button type="button" className="min-h-11 px-2 font-extrabold underline" onClick={onUndo}>
           되돌리기

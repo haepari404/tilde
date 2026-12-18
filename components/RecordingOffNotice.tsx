@@ -9,6 +9,6 @@ export function RecordingOffNotice() {
   useEffect(() => setOff(applyRecordingSwitch()), []);
   if (!off) return null;
   return (
-    <p className="pointer-events-none fixed inset-x-0 bottom-0.5 z-50 text-center text-[10px] leading-none text-sub">기록 꺼짐</p>
+    <p className="pointer-events-none fixed inset-x-0 bottom-0.5 z-50 text-center text-xs leading-none text-sub">기록 꺼짐</p>
   );
 }

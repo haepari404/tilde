@@ -110,7 +110,7 @@ export function SavedList() {
                       )}
                     </p>
                   {isDue(item, now) && (
-                    <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-bold text-[#AD2758]">다시 물어볼 때예요</span>
+                    <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-pink">다시 물어볼 때예요</span>
                   )}
                 </div>
                 </div>
@@ -125,13 +125,13 @@ export function SavedList() {
                         name={item.name}
                         mall={item.mall}
                         onClick={() => act("view_shop", item)}
-                        className="flex h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white"
+                        className="flex h-11 items-center rounded-full bg-pink px-4 text-sm font-bold text-on-pink"
                       />
                     ) : (
                       <FromHomeLink
                         href={`/try?id=${item.id}`}
                         onClick={() => act("rejudge", item)}
-                        className="flex h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white"
+                        className="flex h-11 items-center rounded-full bg-pink px-4 text-sm font-bold text-on-pink"
                       >
                         다시 판단하기
                       </FromHomeLink>
