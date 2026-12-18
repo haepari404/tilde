@@ -10,13 +10,13 @@ export function VerdictCard({ verdict, category, reason, chips }: { verdict: Ver
       <img src={`/card-${category}.svg`} alt="" className="pointer-events-none absolute top-3 right-[7px] h-24 w-[110px]" />
       <div className="relative flex items-center justify-between">
         <span className="text-[11px] font-bold">TILDA</span>
-        <span className="rounded-full bg-[var(--card-chip)] px-[11px] py-0.5 text-xs font-bold">{CATEGORY_LABEL[category]}</span>
+        <span className="flex h-[22px] items-center rounded-full bg-[var(--card-chip)] px-[11px] text-xs font-bold">{CATEGORY_LABEL[category]}</span>
       </div>
-      <h1 className="relative mt-3 text-2xl font-bold">{VERDICT_LABEL[verdict]}</h1>
-      <p className="relative mt-2 text-base">{reason}</p>
-      <ul aria-label="내가 고른 답" className="relative mt-4 flex gap-2">
+      <h1 className="relative mt-3 text-[22px] leading-[30px] font-bold">{VERDICT_LABEL[verdict]}</h1>
+      <p className="relative mt-2 text-base leading-[21px]">{reason}</p>
+      <ul aria-label="내가 고른 답" className="relative mt-4 flex gap-[7px]">
         {chips.map((chip) => (
-          <li key={chip} className="rounded-full bg-[var(--card-chip)] px-[11px] py-1 text-xs font-bold whitespace-nowrap">
+          <li key={chip} className="flex h-[26px] items-center rounded-full bg-[var(--card-chip)] px-[11px] text-xs font-bold whitespace-nowrap">
             {chip}
           </li>
         ))}

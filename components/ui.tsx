@@ -7,7 +7,7 @@ import type { Verdict } from "@/lib/verdict";
 
 /** 주 버튼: 모든 화면에서 핑크 알약, 흰 글자 */
 export const primaryClass =
-  "flex h-[50px] w-full items-center justify-center rounded-full bg-pink text-base font-bold text-on-pink active:opacity-90 disabled:bg-line disabled:text-sub";
+  "flex h-[50px] w-full items-center justify-center rounded-full bg-pink text-[16px] font-bold text-on-pink active:opacity-90 disabled:bg-line disabled:text-sub";
 /** 주 버튼 아래의 글자 버튼 */
 export const linkClass = "flex min-h-11 w-full items-center justify-center text-base text-sub";
 
@@ -33,12 +33,12 @@ export function Header({ active = false, count, onBack }: { active?: boolean; co
             </svg>
           </button>
         )}
-        <Link href="/" className="flex h-9 items-center text-lg font-bold text-pink">
+        <Link href="/" className="flex h-9 items-center text-lg font-bold text-logo">
           TILDA
         </Link>
       </div>
       {n > 0 && (
-        <Link href="/saved" className={`flex h-9 items-center rounded-full border px-[13px] text-xs font-bold ${active ? "border-pink bg-pink text-bg" : "border-line bg-surface"}`}>
+        <Link href="/saved" className={`flex h-[33px] items-center rounded-full border px-[13px] text-[14px] font-bold ${active ? "border-pink bg-pink text-bg" : "border-line bg-surface"}`}>
           다시 볼 상품 {n}
         </Link>
       )}

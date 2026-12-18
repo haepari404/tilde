@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "찜해 둔 상품, 질문 5개로 살지 말지 정해 줘요",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#161114" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#151113" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

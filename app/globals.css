@@ -2,14 +2,16 @@
 
 /* 색은 여기서만 정한다. 밝은 테마는 나중에 이 값들만 바꿔 끼우면 된다 */
 @theme {
-  --color-bg: #161114;
-  --color-surface: #20181d;
+  --color-bg: #151113;
+  --color-surface: #1e181c;
   --color-surface-2: #2b1e26;
   --color-text: #faf5f8;
-  --color-sub: #b8a3ae;
-  --color-line: #3a2c34;
+  --color-sub: #b4a4ad;
+  --color-line: #452734;
   --color-pink: #f45b96;
   --color-on-pink: #ffffff;
+  --color-logo: #e26595; /* 로고, "사는 쪽" */
+  --color-card-ink: #161114; /* 밝은 판정 카드의 글자 */
   --color-dim: rgb(0 0 0 / 0.6); /* 시트 뒤 */
   /* 판정 3단계: 같은 로즈를 흰색에 섞은 단계 */
   --color-verdict-buy: #f45b96;
@@ -60,7 +62,8 @@
   --radius-xl: 16px;
   --radius-2xl: 16px;
   --radius-3xl: 16px;
-  --radius-verdict: 28px; /* 판정 카드만 */
+  --radius-verdict: 28px; /* 결과 화면의 카드 2장 */
+  --radius-fold: 20px; /* 펼쳐 보기 칸 */
 }
 
 html,
@@ -115,12 +118,12 @@ input:focus {
 .verdict-card-wait {
   --card-from: var(--color-card-wait-from);
   --card-to: var(--color-card-wait-to);
-  --card-text: var(--color-bg);
+  --card-text: var(--color-card-ink);
   --card-chip: color-mix(in srgb, var(--color-on-pink) 40%, transparent);
 }
 .verdict-card-skip {
   --card-from: var(--color-card-skip-from);
   --card-to: var(--color-card-skip-to);
-  --card-text: var(--color-bg);
+  --card-text: var(--color-card-ink);
   --card-chip: color-mix(in srgb, var(--color-on-pink) 55%, transparent);
 }
