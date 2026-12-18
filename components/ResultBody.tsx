@@ -8,7 +8,7 @@ import type { Item } from "@/lib/types";
 import { VerdictCard } from "./VerdictCard";
 
 /** 결과 화면의 본문: 판정 카드 + 상품 카드(펼쳐 보기, 버튼). 방금 판정과 저장한 결과가 같이 쓴다 */
-export function ResultBody({ item, category, card, children }: { item: Item; category: Category; card: Card; children: React.ReactNode }) {
+export function ResultBody({ item, category, card, onExpand, children }: { item: Item; category: Category; card: Card; onExpand?: () => void; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="px-[18px] pt-4">
@@ -22,7 +22,10 @@ export function ResultBody({ item, category, card, children }: { item: Item; cat
         </div>
         {card.rows && (
           <div className="mt-3 rounded-2xl border border-line px-3">
-            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center justify-between text-xs text-sub">
+            <button type="button" aria-expanded={open} onClick={() => {
+                if (!open) onExpand?.();
+                setOpen(!open);
+              }} className="flex min-h-11 w-full items-center justify-between text-xs text-sub">
               왜 이렇게 나왔는지 {open ? "접기" : "펼쳐 보기"}
               <span aria-hidden>{open ? "▴" : "▾"}</span>
             </button>

@@ -123,9 +123,11 @@ export function trackDecisionViewed(verdict: Verdict, ctx: { decisionId: string;
   }
 }
 
-export type ResultAction = "shop" | "save" | "retry" | "home";
+export type ResultAction = "shop" | "save" | "retry" | "home" | "expand";
 export const trackResultAction = (action: ResultAction, verdict: Verdict, decisionId: string, rejudge?: boolean) => {
-  if (notDoubleTap(`action|${decisionId}|${action}`)) {
+  // 펼쳐 보기는 같은 판단에서 한 번만
+  const key = `action|${decisionId}|${action}`;
+  if (action === "expand" ? once(key) : notDoubleTap(key)) {
     track("result_action_clicked", real(decisionId, rejudge), { action, verdict: verdictCode(verdict) });
   }
 };
@@ -139,10 +141,6 @@ export const trackSavedListViewed = (count: number) => {
 export const trackDecisionSaved = (verdict: SavedVerdict, decisionId: string, rejudge?: boolean) => {
   if (once(`saved|${decisionId}|${verdict}`)) track("decision_saved", real(decisionId, rejudge), { verdict });
 };
-
-/** 결과 아래 "도움이 됐나요?" 응답. 같은 판단의 같은 판정에는 화면에서 한 번만 물어본다 */
-export const trackHelpfulAnswered = (answer: "yes" | "no", verdict: Verdict, decisionId: string, rejudge?: boolean) =>
-  track("helpful_answered", real(decisionId, rejudge), { answer, verdict: verdictCode(verdict) });
 
 /** 홈을 봄. 같은 탭에서 한 번 (새로고침하거나 홈에 다시 와도 안 보낸다) */
 export function trackHomeViewed() {

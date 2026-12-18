@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { trackDecisionSaved, trackDecisionViewed, trackResultAction } from "@/lib/analytics";
+import { trackDecisionSaved, trackDecisionViewed, trackResultAction, type ResultAction } from "@/lib/analytics";
 import { judge3, toAnswers3 } from "@/lib/judge3";
 import { loadSaved, saveItem } from "@/lib/saved";
 import { goHome } from "@/lib/nav";
@@ -10,7 +10,6 @@ import { queueToast } from "@/lib/toast";
 import type { Answers4, Item, SavedItem } from "@/lib/types";
 import { VERDICT_OF } from "@/lib/verdict";
 import { BuyLink } from "./BuyLink";
-import { HelpfulRow } from "./HelpfulRow";
 import { ResultBody } from "./ResultBody";
 import { linkClass, primaryClass } from "./ui";
 
@@ -29,7 +28,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, answers, verdict, decisionId, rejudge]);
 
-  const act = (action: "shop" | "save" | "retry" | "home") => trackResultAction(action, verdict, decisionId, rejudge);
+  const act = (action: ResultAction) => trackResultAction(action, verdict, decisionId, rejudge);
 
   function save() {
     act("save");
@@ -43,7 +42,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
 
   return (
     <div className="pb-6">
-      <ResultBody item={item} category={category} card={{ verdict, reason, chips, rows }}>
+      <ResultBody item={item} category={category} card={{ verdict, reason, chips, rows }} onExpand={() => act("expand")}>
         {verdict === "지금 사요" && (
           <>
             {shop("쇼핑몰에서 보러 가기", primaryClass)}
@@ -80,7 +79,6 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
         )}
       </ResultBody>
       {failed && <p className="mt-3 px-5 text-center text-xs text-sub">이 브라우저에서는 저장할 수 없어요. 시크릿 모드인지 확인해주세요.</p>}
-      <HelpfulRow key={verdict} verdict={verdict} decisionId={decisionId} rejudge={rejudge} />
     </div>
   );
 }
