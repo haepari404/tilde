@@ -45,19 +45,24 @@ export function Home() {
 
         {/* 사진에서 읽는 기능은 아직 없다. 누르면 안내만 한다 */}
         <button type="button" onClick={() => setNotice(true)} className="mt-11 flex w-full flex-col items-center rounded-2xl border border-dashed border-line bg-surface-2 px-[18px] pt-6 pb-5">
+          {/* Figma 104:17 */}
           <span aria-hidden className="relative block h-[92px] w-[152px]">
-            <span className="absolute top-2.5 left-1.5 flex h-20 w-[94px] -rotate-7 flex-col justify-between rounded-2xl border border-art-line bg-art-surface p-2.5">
-              <span className="h-1.5 w-12 rounded-full bg-surface-2" />
-              <span className="h-1.5 w-16 rounded-full bg-surface-2" />
+            <span className="absolute top-2 left-1.5 flex h-20 w-[94px] -rotate-7 flex-col justify-between rounded-2xl border border-art-line bg-art-surface p-2.5">
+              <span className="h-1.5 w-[50px] rounded-full bg-surface-2" />
+              <span className="h-1.5 w-[65px] rounded-full bg-surface-2" />
               <span className="h-1.5 w-9 rounded-full bg-surface-2" />
             </span>
-            <span className="absolute top-0 right-0 flex h-[82px] w-[98px] rotate-6 flex-col items-start justify-between rounded-2xl bg-pink p-2.5 text-left text-xs leading-tight font-bold text-on-pink">
-              <span className="rounded-full bg-on-pink/25 px-1.5">TILDA</span>
-              <span>
+            <span className="absolute top-0.5 left-[50px] block h-[82px] w-[98px] rotate-6 rounded-[14px] bg-pink text-left font-bold text-on-pink drop-shadow-[0_10px_11px_#d61f693d]">
+              <span className="absolute top-2.5 left-2.5 rounded-full bg-on-pink/25 px-1.5 py-0.5 text-[9px] leading-[1.5]">TILDA</span>
+              <span className="absolute top-11 left-2.5 text-[11px] leading-[1.25] whitespace-nowrap">
                 지금 사도
                 <br />
                 괜찮아요
               </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home-object.svg" alt="" className="absolute top-[11.5px] left-[13px] h-[62px] w-[75.5px] max-w-none rotate-[4.6deg]" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home-spark.svg" alt="" className="absolute top-[5px] left-[23.4px] h-[2.1px] w-[1.7px] rotate-[4.6deg]" />
             </span>
           </span>
           <span className="mt-3.5 text-base font-bold text-pink">사진 고르기</span>
