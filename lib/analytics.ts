@@ -96,7 +96,7 @@ const notDoubleTap = (key: string, ms = 1000) => {
 const real = (decisionId: string, rejudge?: boolean): Common => ({ isSample: false, decisionId, rejudge });
 
 /** 상품 입력을 마침. 이 판단 흐름의 decision_id가 여기서 시작된다 */
-export const trackProductSubmitted = (decisionId: string, mall: Mall, price: number, category: Category, categorySource: "auto" | "manual") =>
+export const trackProductSubmitted = (decisionId: string, mall: Mall, price: number, category: Category, categorySource: "auto" | "manual" | "capture") =>
   track("product_submitted", real(decisionId), { shop: shopCode(mall), price_range: priceRange(price), category, category_source: categorySource });
 
 /** 1번 질문의 "바꾸기" 시트에서 카테고리를 바꿈 */

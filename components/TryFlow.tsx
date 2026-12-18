@@ -10,6 +10,8 @@ import { trackCategoryChanged, trackProductSubmitted, trackQuestionAnswered } fr
 import { formatPrice } from "@/lib/format";
 import { priceRange, shopCode } from "@/lib/tracking";
 import { goHome } from "@/lib/nav";
+import type { CaptureItem, CaptureResult } from "@/lib/capture";
+import { CaptureConfirm } from "./CaptureConfirm";
 import { CaptureReading } from "./CaptureReading";
 import { CategorySheet } from "./CategorySheet";
 import { ItemForm } from "./ItemForm";
@@ -32,11 +34,13 @@ export function TryFlow() {
   // "지금 다시 결정하기"로 들어왔는지. 이 흐름의 이벤트에는 is_rejudge: true가 붙는다
   const [rejudge, setRejudge] = useState(false);
   const [sheet, setSheet] = useState(false);
+  // 캡처에서 읽은 상품들. 새로고침하면 사라지고 직접 입력으로 간다
+  const [captured, setCaptured] = useState<CaptureItem[] | null>(null);
 
   // 단계를 바꿀 때 방문 기록을 쌓지 않는다(replace)
   const go = (step: number) => window.history.replaceState(null, "", `/try?step=${step}`);
 
-  function submitItem(next: Item) {
+  function submitItem(next: Item, source: "auto" | "manual" | "capture" = "auto") {
     if (next.category !== item?.category) setAnswers({});
     setItem(next);
     // 뒤로 갔다가 같은 상품을 다시 제출하면 같은 판단. 쇼핑몰이나 가격 구간이 바뀌면 새 판단으로 본다
@@ -45,7 +49,7 @@ export function TryFlow() {
       const id = crypto.randomUUID();
       submittedAs.current = signature;
       setDecisionId(id);
-      trackProductSubmitted(id, next.mall, next.price, next.category ?? "living", "auto");
+      trackProductSubmitted(id, next.mall, next.price, next.category ?? "living", source);
     }
     go(1);
   }
@@ -87,8 +91,14 @@ export function TryFlow() {
 
   if (againId) return null;
 
-  // 사진 읽기는 숫자 단계와 따로 (/try?step=read)
-  if (params.get("step") === "read") return <CaptureReading onDone={() => go(0)} />;
+  // 사진 읽기와 확인은 숫자 단계와 따로 (/try?step=read, confirm)
+  function onRead(result: CaptureResult | null) {
+    if (!result?.ok) return go(0);
+    setCaptured(result.items);
+    window.history.replaceState(null, "", "/try?step=confirm");
+  }
+  if (params.get("step") === "read") return <CaptureReading onDone={onRead} />;
+  if (params.get("step") === "confirm" && captured) return <CaptureConfirm items={captured} onSubmit={submitItem} />;
 
   const question = step >= 1 && step < RESULT ? questions[step - 1] : null;
 

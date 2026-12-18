@@ -39,7 +39,7 @@ async function readCapture(): Promise<CaptureResult | null> {
 }
 
 /** 캡처를 읽는 동안의 화면. onDone은 읽기가 끝났을 때(사진이 없어도) 한 번 부른다 */
-export function CaptureReading({ onDone }: { onDone: () => void }) {
+export function CaptureReading({ onDone }: { onDone: (result: CaptureResult | null) => void }) {
   const router = useRouter();
   // 개발 모드에서 effect가 두 번 돌아도 요청은 한 번
   const request = useRef<Promise<CaptureResult | null>>(null);
@@ -48,9 +48,7 @@ export function CaptureReading({ onDone }: { onDone: () => void }) {
     let alive = true; // 뒤로 간 뒤에 온 결과는 버린다
     request.current ??= readCapture();
     request.current.then((result) => {
-      if (!alive) return;
-      if (result) console.log("capture", result); // 확인 화면은 다음 단계
-      onDone();
+      if (alive) onDone(result);
     });
     return () => {
       alive = false;

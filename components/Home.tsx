@@ -91,7 +91,7 @@ export function Home() {
           <span className="mt-3.5 text-base font-bold text-pink">사진 고르기</span>
           <span className="mt-1 text-xs text-sub">29CM · 무신사 · 지그재그 · 오늘의집</span>
         </label>
-        <p className="mt-2 text-center text-xs text-sub">사진은 상품 정보를 읽는 데만 쓰고 저장하지 않아요</p>
+        <p className="mt-2 text-center text-xs text-sub">사진은 상품 정보를 읽기 위해 AI에 보내고, 틸다는 저장하지 않아요</p>
 
         {items.length === 0 ? (
           <p className="mt-6 text-center text-xs text-sub">아직 담아 둔 상품이 없어서 판정 후 여기에 차곡차곡 쌓여요</p>
