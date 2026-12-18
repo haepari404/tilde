@@ -11,7 +11,7 @@ export type Judged3 = {
   verdict: SavedVerdict;
   label: string;
   reason: string;
-  chips: string[];
+  chips: [string, string];
   rows: { topic: string; answerLabel: string; lean: Lean }[];
 };
 
@@ -39,23 +39,27 @@ export function judge3(category: Category, answers: Answers3, name?: string): Ju
   const questions = questionsFor(category, name);
   const picked = questions.map((q, i) => q.options.find((o) => o.code === codes[i])!);
 
-  // 이유는 판정 방향에 맞는 답만: 지금 사도는 가장 긍정인 답 2개, 나머지는 가장 부정인 답 2개.
-  // 예산이 빡빡하면 예산 조각을 꼭 넣는다. 같은 코드면 Q1 → Q4 → Q2 → Q3 순.
-  // 기다려도에서 부정인 답이 하나뿐이면 조각도 하나
-  const buy = verdict === "buy";
+  // 지금 사도는 가장 긍정인 답 2개, 안 사도는 가장 부정인 답 2개 ("~고"로 잇는다).
+  // 기다려도는 가장 긍정인 답 1개 + 가장 부정인 답 1개 ("~지만"으로 잇는다).
+  // 예산이 빡빡하면 예산 조각을 꼭 넣는다. 같은 코드면 Q1 → Q4 → Q2 → Q3 순
   const must = (i: number) => (i === 2 && codes[i] === "3" ? 1 : 0);
-  const used = [0, 3, 1, 2]
-    .filter((i) => (buy ? codes[i] === "1" : codes[i] !== "1"))
-    .sort((a, b) => must(b) - must(a) || (buy ? 0 : Number(codes[b]) - Number(codes[a])))
-    .slice(0, 2)
-    .sort((a, b) => a - b)
-    .map((i) => picked[i]);
+  const order = [0, 3, 1, 2];
+  const positive = [...order].sort((a, b) => Number(codes[a]) - Number(codes[b]));
+  const negative = [...order].sort((a, b) => must(b) - must(a) || Number(codes[b]) - Number(codes[a]));
+  let used: number[];
+  if (verdict === "wait") {
+    const good = positive[0];
+    used = [good, negative.find((i) => i !== good)!];
+  } else {
+    used = (verdict === "buy" ? positive : negative).slice(0, 2).sort((a, b) => a - b);
+  }
+  const [first, second] = used.map((i) => picked[i]);
 
   return {
     verdict,
     label: VERDICT_LABEL[VERDICT_OF[verdict]],
-    reason: used.map((o, i) => (i < used.length - 1 ? o.and : o.end)).join(" "),
-    chips: used.map((o) => o.chip),
+    reason: `${verdict === "wait" ? `${first.but},` : first.and} ${second.end}`,
+    chips: [first.chip, second.chip],
     rows: questions.map((q, i) => ({ topic: q.topic, answerLabel: picked[i].label, lean: LEAN[codes[i]] })),
   };
 }

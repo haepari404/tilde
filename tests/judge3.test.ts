@@ -35,8 +35,15 @@ test("모든 조합: 이유는 '요.'로 끝나고 금지어가 없으며, 판�
         assert.doesNotMatch([r.label, r.reason, ...r.chips].join(" "), /손해|짐|아까|비싸|불편|넘었|큰 금액|undefined|#/);
         const questions = questionsFor(c, name);
         const usedCodes = r.chips.map((chip) => codes[questions.findIndex((q, i) => q.options.find((o) => o.code === codes[i])!.chip === chip)]);
-        for (const code of usedCodes) assert.ok(r.verdict === "buy" ? code === "1" : code !== "1", r.reason);
-        assert.equal(r.chips.length, r.verdict !== "buy" && codes.filter((x) => x !== "1").length === 1 ? 1 : 2);
+        const values = codes.map(Number);
+        if (r.verdict === "buy") assert.deepEqual(usedCodes, ["1", "1"], r.reason);
+        else if (r.verdict === "skip") assert.deepEqual(usedCodes, ["3", "3"], r.reason);
+        else {
+          // 앞은 가장 긍정, 뒤는 가장 부정. "~지만,"으로 잇는다
+          assert.deepEqual(usedCodes.map(Number), [Math.min(...values), Math.max(...values)], r.reason);
+          assert.match(r.reason, /지만, /);
+        }
+        assert.equal(r.chips.length, 2);
         if (a.q3 === "3") assert.ok(r.chips.includes("이번 달은 빡빡함"), r.reason);
         assert.equal(r.rows.length, 4);
       }
@@ -54,7 +61,8 @@ test("이유 조각 고르기 예시", () => {
   const reason = (s: string) => judge3("living", A(s)).reason;
   assert.equal(reason("3·3·1·1"), "아직 어디에 둘지 구체적이진 않고 이미 비슷한 용도의 물건이 있어요.");
   assert.equal(reason("1·1·3·3"), "이번 달 예산은 넉넉하진 않고 품절돼도 크게 아쉽지 않은 정도예요.");
-  assert.equal(reason("1·1·3·1"), "이번 달 예산은 넉넉하진 않아요.");
-  assert.equal(reason("2·2·2·1"), "상황이 맞으면 잘 쓸 것 같고 비슷한 건 있지만 쓰임이 달라요.");
+  assert.equal(reason("1·1·3·1"), "받자마자 바로 쓸 자리가 분명하지만, 이번 달 예산은 넉넉하진 않아요.");
+  assert.equal(reason("2·2·2·1"), "품절되면 아쉬울 만큼 마음에 남은 상태지만, 상황이 맞으면 잘 쓸 것 같아요.");
+  assert.equal(judge3("fashion", A("1·1·3·1")).reason, "이번 주 바로 입을 자리가 있지만, 이번 달 예산은 넉넉하진 않아요.");
   assert.equal(reason("2·2·1·1"), "예산도 무리 없는 선이고 품절되면 아쉬울 만큼 마음에 남은 상태예요.");
 });
