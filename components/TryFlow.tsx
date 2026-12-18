@@ -10,7 +10,7 @@ import { trackCategoryChanged, trackProductSubmitted, trackQuestionAnswered } fr
 import { formatPrice } from "@/lib/format";
 import { priceRange, shopCode } from "@/lib/tracking";
 import { goHome } from "@/lib/nav";
-import type { CaptureItem, CaptureResult } from "@/lib/capture";
+import { FALLBACK_TEXT, isCaptureFailure, type CaptureItem, type CaptureResult } from "@/lib/capture";
 import { CaptureConfirm } from "./CaptureConfirm";
 import { CaptureReading } from "./CaptureReading";
 import { CategorySheet } from "./CategorySheet";
@@ -93,7 +93,9 @@ export function TryFlow() {
 
   // 사진 읽기와 확인은 숫자 단계와 따로 (/try?step=read, confirm)
   function onRead(result: CaptureResult | null) {
-    if (!result?.ok) return go(0);
+    if (!result) return go(0); // 넘겨받은 사진이 없으면 안내 없이 직접 입력
+    // 주소에 이유를 남겨 새로고침해도 안내가 보이게. 직접 입력을 제출하면 주소가 바뀌어 사라진다
+    if (!result.ok) return window.history.replaceState(null, "", `/try?step=0&capture=${isCaptureFailure(result.reason) ? result.reason : "fail"}`);
     setCaptured(result.items);
     window.history.replaceState(null, "", "/try?step=confirm");
   }
@@ -101,6 +103,8 @@ export function TryFlow() {
   if (params.get("step") === "confirm" && captured) return <CaptureConfirm items={captured} onSubmit={submitItem} />;
 
   const question = step >= 1 && step < RESULT ? questions[step - 1] : null;
+
+  const failure = params.get("capture");
 
   const back = () => (step === 1 ? goHome(router) : go(step - 1));
 
@@ -114,6 +118,11 @@ export function TryFlow() {
             사진이 없다면 직접 입력하기
             <Chevron dir="up" />
           </button>
+          {isCaptureFailure(failure) && (
+            <p role="status" className="rounded-2xl bg-surface-2 px-3.5 py-3 text-xs">
+              {FALLBACK_TEXT[failure]}
+            </p>
+          )}
           <ItemForm key={item?.id ?? "new"} initial={item} onSubmit={submitItem} />
         </div>
       )}

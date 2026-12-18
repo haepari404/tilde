@@ -33,7 +33,7 @@ export function Home() {
       }
     } catch {}
     markFromHome();
-    router.push(stored ? "/try?step=read" : "/try?capture=fail");
+    router.push(stored ? "/try?step=read" : "/try?step=0&capture=fail");
   }
   useEffect(() => trackHomeViewed(), []);
   const due = now ? items.find((item) => isDue(item, now)) : undefined;

@@ -8,6 +8,19 @@ export type CaptureResult =
   | { ok: true; items: CaptureItem[] } // 1~5개
   | { ok: false; reason: "empty" | "limit" | "fail" | "too_big" };
 
+export type CaptureFailure = Extract<CaptureResult, { ok: false }>["reason"];
+
+/** 읽지 못했을 때 직접 입력 화면에 보여 주는 안내 */
+export const FALLBACK_TEXT: Record<CaptureFailure, string> = {
+  empty: "캡처에서 상품을 못 찾았어요. 직접 입력해 주세요",
+  limit: "오늘은 사진 읽기를 많이 써서 쉬는 중이에요. 직접 입력해 주세요",
+  too_big: "사진이 너무 커요. 다른 캡처를 고르거나 직접 입력해 주세요",
+  fail: "사진을 읽지 못했어요. 직접 입력해 주세요",
+};
+
+/** 주소의 ?capture= 처럼 밖에서 온 값이 실패 이유인지 */
+export const isCaptureFailure = (v: unknown): v is CaptureFailure => typeof v === "string" && Object.hasOwn(FALLBACK_TEXT, v);
+
 /** base64를 풀었을 때 기준 */
 export const MAX_IMAGE_BYTES = 3_000_000;
 
