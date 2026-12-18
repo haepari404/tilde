@@ -2,8 +2,8 @@ import type { Kind } from "@/lib/kind";
 
 // 결론 카드와 예시 카드의 오려 붙인 상품 실루엣. 외부 이미지 없이 SVG로만 그린다.
 // 색은 토큰을 따른다
-export const CREAM = "var(--color-surface-2)";
-export const INK = "var(--color-sub)";
+export const CREAM = "var(--art-bg, var(--color-surface-2))";
+export const INK = "var(--art-ink, var(--color-sub))";
 
 type Point = [number, number];
 

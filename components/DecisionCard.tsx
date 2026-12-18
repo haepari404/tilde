@@ -3,12 +3,7 @@ import { guessKind } from "@/lib/kind";
 import type { Mall } from "@/lib/types";
 import { VERDICT_LABEL, type Verdict } from "@/lib/verdict";
 import { Silhouette } from "./HeroCollage";
-
-const STAMP: Record<Verdict, string> = {
-  "지금 사요": "border-verdict-buy text-verdict-buy",
-  기다려요: "border-verdict-wait text-verdict-wait",
-  "안 사도 돼요": "border-verdict-skip text-verdict-skip",
-};
+import { verdictCard } from "./ui";
 
 type Props = {
   verdict: Verdict;
@@ -31,29 +26,29 @@ type Props = {
 export function DecisionCard({ verdict, reason, note, chips, highlight, item, badge, large = false, heading = false }: Props) {
   const Stamp = heading ? "h1" : "p";
   return (
-    <div className="relative rounded-2xl border border-line p-4">
-      {badge && <span className="absolute top-3 right-3 rounded-md bg-soft px-1.5 py-0.5 text-xs font-bold text-sub">{badge}</span>}
-      <div className={`inline-block -rotate-3 rounded-xl p-0.5 ${large ? "border-4" : "border-[3px]"} ${STAMP[verdict]}`}>
+    <div className={`relative rounded-verdict p-5 ${verdictCard[verdict]}`}>
+      {badge && <span className="absolute top-3 right-3 rounded-full bg-[var(--card-chip)] px-2.5 py-0.5 text-xs font-bold">{badge}</span>}
+      <div className={`inline-block -rotate-3 rounded-xl p-0.5 ${large ? "border-4" : "border-[3px]"} border-current`}>
         <Stamp
           className={`rounded-lg border-2 border-dashed border-current font-black whitespace-nowrap ${large ? "px-3.5 py-1.5 text-xl" : "px-2.5 py-1 text-base"}`}
         >
           {VERDICT_LABEL[verdict]}
         </Stamp>
       </div>
-      <p className="mt-3 text-lg leading-snug font-bold text-ink">{reason}</p>
-      {note && <p className="mt-1.5 text-sm text-sub">{note}</p>}
+      <p className="mt-3 text-lg leading-snug font-bold">{reason}</p>
+      {note && <p className="mt-1.5 text-sm">{note}</p>}
       <ul aria-label="내가 고른 답" className="mt-2 flex flex-wrap gap-1.5">
         {chips.map((chip, i) => (
-          <li key={chip} className={`rounded-full px-2.5 py-1 text-xs font-bold ${highlight?.[i] ? "bg-soft text-pink" : "bg-soft text-ink"}`}>
+          <li key={chip} className={`rounded-full px-2.5 py-1 text-xs font-bold ${highlight?.[i] ? "bg-bg text-ink" : "bg-[var(--card-chip)]"}`}>
             {chip}
           </li>
         ))}
       </ul>
-      <div className="mt-2 flex items-center gap-3 border-t border-line pt-2">
+      <div className="mt-2 flex items-center gap-3 border-t border-[var(--card-chip)] pt-3">
         <Silhouette kind={guessKind(item.name)} className="h-10 w-9 shrink-0 rounded-lg" />
         <div className="min-w-0">
           <p className="truncate text-sm font-bold">{item.name}</p>
-          <p className="text-xs text-sub">
+          <p className="text-xs">
             {item.mall} · {formatPrice(item.price)}
           </p>
         </div>

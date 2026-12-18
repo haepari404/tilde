@@ -14,6 +14,13 @@
   --color-verdict-buy: #f45b96;
   --color-verdict-wait: #f9a5c5;
   --color-verdict-skip: #fcd6e5;
+  /* 판정 카드 그라데이션 (Figma 112:127 / 112:156 / 112:184). 그라데이션은 판정 카드에만 쓴다 */
+  --color-card-buy-from: #e46a9a;
+  --color-card-buy-to: #cc4276;
+  --color-card-wait-from: #f8adca;
+  --color-card-wait-to: #ee8fb4;
+  --color-card-skip-from: #fcdce8;
+  --color-card-skip-to: #f5c2d6;
   /* 예전 이름 → 새 토큰 */
   --color-brand: var(--color-pink);
   --color-ink: var(--color-text);
@@ -52,6 +59,7 @@
   --radius-xl: 16px;
   --radius-2xl: 16px;
   --radius-3xl: 16px;
+  --radius-verdict: 28px; /* 판정 카드만 */
 }
 
 html,
@@ -85,4 +93,33 @@ input:focus {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* 판정 카드: 배경, 글자색, 칩 배경(흰색 반투명), 그림 색 */
+.verdict-card-buy,
+.verdict-card-wait,
+.verdict-card-skip {
+  background-image: linear-gradient(149deg, var(--card-from) 0%, var(--card-to) 83.333%);
+  color: var(--card-text);
+  --art-bg: var(--card-chip);
+  --art-ink: var(--color-pink);
+}
+.verdict-card-buy {
+  --card-from: var(--color-card-buy-from);
+  --card-to: var(--color-card-buy-to);
+  --card-text: var(--color-on-pink);
+  --card-chip: color-mix(in srgb, var(--color-on-pink) 18%, transparent);
+  --art-ink: var(--color-on-pink);
+}
+.verdict-card-wait {
+  --card-from: var(--color-card-wait-from);
+  --card-to: var(--color-card-wait-to);
+  --card-text: var(--color-bg);
+  --card-chip: color-mix(in srgb, var(--color-on-pink) 40%, transparent);
+}
+.verdict-card-skip {
+  --card-from: var(--color-card-skip-from);
+  --card-to: var(--color-card-skip-to);
+  --card-text: var(--color-bg);
+  --card-chip: color-mix(in srgb, var(--color-on-pink) 55%, transparent);
 }

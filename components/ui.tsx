@@ -10,6 +10,12 @@ export const verdictTone: Record<Verdict, string> = {
   기다려요: "text-verdict-wait",
   "안 사도 돼요": "text-verdict-skip",
 };
+/** 판정 카드의 배경 (globals.css) */
+export const verdictCard: Record<Verdict, string> = {
+  "지금 사요": "verdict-card-buy",
+  기다려요: "verdict-card-wait",
+  "안 사도 돼요": "verdict-card-skip",
+};
 export const secondaryClass =
   "flex h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-sm font-bold";
 

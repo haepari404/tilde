@@ -15,7 +15,7 @@ import { HelpfulRow } from "./HelpfulRow";
 import { mallLabel } from "@/lib/search";
 import { goHome } from "@/lib/nav";
 import { queueToast } from "@/lib/toast";
-import { BottomBar, primaryClass, verdictTone } from "./ui";
+import { BottomBar, primaryClass, verdictCard } from "./ui";
 
 export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { item: Item; answers: AnswersV2; decisionId: string; onRestart: () => void; rejudge?: boolean }) {
   const router = useRouter();
@@ -77,13 +77,13 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
         </p>
 
         {/* 기울어진 카드 한 장: 그림, 작은 라벨, 판정 한 줄, 날짜 */}
-        <div className="mt-6 -rotate-3 rounded-2xl border border-line bg-surface px-5 pt-5 pb-[22px] text-center">
+        <div className={`mt-6 -rotate-3 rounded-verdict px-5 pt-5 pb-[22px] text-center ${verdictCard[verdict]}`}>
           <Silhouette kind={guessKind(item.name)} className="h-[280px] w-full rounded-xl" />
-          <p className="mt-3 truncate text-xs text-sub">
+          <p className="mt-3 truncate text-xs">
             {item.name} · {item.mall}
           </p>
-          <p className={`mt-3 text-2xl leading-snug font-bold ${verdictTone[verdict]}`}>{VERDICT_LABEL[verdict]}.</p>
-          <p className="mt-3 text-sm text-sub">
+          <p className="mt-3 text-2xl leading-snug font-bold">{VERDICT_LABEL[verdict]}.</p>
+          <p className="mt-3 text-sm">
             {verdict === "기다려요" ? "이틀 뒤 다시 물어봐요" : `${now.getMonth() + 1}월 ${now.getDate()}일에 정했어요`}
           </p>
         </div>
