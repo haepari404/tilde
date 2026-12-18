@@ -1,7 +1,7 @@
 import { formatPrice } from "@/lib/format";
-import { savedCard, VERDICT_OF } from "@/lib/card";
+import { savedCard } from "@/lib/card";
 import type { SavedItem } from "@/lib/types";
-import { VERDICT_LABEL } from "@/lib/verdict";
+import { VERDICT_LABEL, VERDICT_OF } from "@/lib/verdict";
 import { FromHomeLink } from "./FromHomeLink";
 
 const DOT = {

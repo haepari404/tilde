@@ -107,14 +107,12 @@ export const trackCategoryChanged = (decisionId: string, from: Category, to: Cat
 export const trackQuestionAnswered = (decisionId: string, step: 1 | 2 | 3 | 4, question: QuestionKey, answer: string, rejudge?: boolean) =>
   track("question_answered", real(decisionId, rejudge), { step, question, answer, question_set: QUESTION_SET });
 
-/** 점수표 판정의 측정 값. 원 단위 값은 보내지 않는다 */
-export type ViewDetail = { category: Category; score?: number; topKey?: QuestionKey };
+/** 판정의 측정 값. 원 단위 값은 보내지 않는다 */
+export type ViewDetail = { category: Category };
 
 const detailProps = (d?: ViewDetail) =>
   d && {
     category: d.category,
-    ...(d.score !== undefined && { score: d.score }),
-    ...(d.topKey && { top_key: d.topKey }),
     question_set: QUESTION_SET,
   };
 

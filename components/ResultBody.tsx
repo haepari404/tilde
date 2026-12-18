@@ -7,8 +7,6 @@ import type { Category } from "@/lib/category";
 import type { Item } from "@/lib/types";
 import { VerdictCard } from "./VerdictCard";
 
-const TONE = { "1": ["사는 쪽", "text-pink"], "0": ["보통", "text-sub"], "-1": ["쉬어 가는 쪽", "text-sub"] } as const;
-
 /** 결과 화면의 본문: 판정 카드 + 상품 카드(펼쳐 보기, 버튼). 방금 판정과 저장한 결과가 같이 쓴다 */
 export function ResultBody({ item, category, card, children }: { item: Item; category: Category; card: Card; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -31,12 +29,12 @@ export function ResultBody({ item, category, card, children }: { item: Item; cat
             {open && (
               <ul className="space-y-3 pb-3">
                 {card.rows.map((row) => (
-                  <li key={row.key}>
+                  <li key={row.topic}>
                     <p className="flex justify-between text-xs text-sub">
                       <span>{row.topic}</span>
-                      <span className={`font-bold ${TONE[`${row.tone}`][1]}`}>{TONE[`${row.tone}`][0]}</span>
+                      <span className={`font-bold ${row.lean === "사는 쪽" ? "text-pink" : "text-sub"}`}>{row.lean}</span>
                     </p>
-                    <p className="mt-0.5 text-base font-bold">{row.answer}</p>
+                    <p className="mt-0.5 text-base font-bold">{row.answerLabel}</p>
                   </li>
                 ))}
               </ul>

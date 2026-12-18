@@ -1,6 +1,6 @@
 // "다시 볼 상품"(지금 사요·기다려요)만 브라우저에 저장한다
 import { guessCategory, isCategory, type Category } from "./category.ts";
-import { isAnswers } from "./score.ts";
+import { isAnswers } from "./judge3.ts";
 import { MALLS, type Answers4, type SavedItem } from "./types.ts";
 
 const KEY = "dasibom.waiting"; // 예전에 저장한 값을 그대로 읽으려고 키는 바꾸지 않는다

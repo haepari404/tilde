@@ -3,12 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { trackDecisionSaved, trackDecisionViewed, trackResultAction } from "@/lib/analytics";
-import { judge, rowsFor } from "@/lib/score";
+import { judge3, toAnswers3 } from "@/lib/judge3";
 import { loadSaved, saveItem } from "@/lib/saved";
 import { goHome } from "@/lib/nav";
 import { queueToast } from "@/lib/toast";
-import { verdictCode } from "@/lib/tracking";
 import type { Answers4, Item, SavedItem } from "@/lib/types";
+import { VERDICT_OF } from "@/lib/verdict";
 import { BuyLink } from "./BuyLink";
 import { HelpfulRow } from "./HelpfulRow";
 import { ResultBody } from "./ResultBody";
@@ -17,14 +17,15 @@ import { linkClass, primaryClass } from "./ui";
 export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { item: Item; answers: Answers4; decisionId: string; onRestart: () => void; rejudge?: boolean }) {
   const router = useRouter();
   const category = item.category ?? "living";
-  const { verdict, reason, chips, score, topKey } = judge(category, answers, item.name);
-  const entry = (): SavedItem => ({ ...item, category, answers, qset: 3, reason, chips, decidedAt: Date.now(), verdict: verdictCode(verdict) });
+  const { verdict: code, reason, chips, rows } = judge3(category, toAnswers3(answers), item.name);
+  const verdict = VERDICT_OF[code];
+  const entry = (): SavedItem => ({ ...item, category, answers, qset: 3, reason, chips, decidedAt: Date.now(), verdict: code });
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     // 이미 목록에 있는 상품을 다시 판단했으면 목록도 새 결론으로 바꾼다
     if (loadSaved().some((s) => s.id === item.id)) saveItem(entry());
-    trackDecisionViewed(verdict, { decisionId, answers, rejudge }, { category, score, topKey });
+    trackDecisionViewed(verdict, { decisionId, answers, rejudge }, { category });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, answers, verdict, decisionId, rejudge]);
 
@@ -33,7 +34,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
   function save() {
     act("save");
     if (!saveItem(entry())) return setFailed(true);
-    trackDecisionSaved(verdictCode(verdict), decisionId, rejudge);
+    trackDecisionSaved(code, decisionId, rejudge);
     queueToast("다시 볼 상품에 담았어요");
     router.replace("/saved");
   }
@@ -42,7 +43,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
 
   return (
     <div className="pb-6">
-      <ResultBody item={item} category={category} card={{ verdict, reason, chips, rows: rowsFor(category, answers, item.name) }}>
+      <ResultBody item={item} category={category} card={{ verdict, reason, chips, rows }}>
         {verdict === "지금 사요" && (
           <>
             {shop("쇼핑몰에서 보러 가기", primaryClass)}
