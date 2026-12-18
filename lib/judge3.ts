@@ -11,7 +11,7 @@ export type Judged3 = {
   verdict: SavedVerdict;
   label: string;
   reason: string;
-  chips: [string, string];
+  chips: string[];
   rows: { topic: string; answerLabel: string; lean: Lean }[];
 };
 
@@ -39,15 +39,23 @@ export function judge3(category: Category, answers: Answers3, name?: string): Ju
   const questions = questionsFor(category, name);
   const picked = questions.map((q, i) => q.options.find((o) => o.code === codes[i])!);
 
-  // 이유는 조각 2개: Q1·Q2 중 더 부정적인 쪽(같으면 Q1) + 예산이 빡빡하면 Q3, 아니면 Q4
-  const first = picked[answers.q2 > answers.q1 ? 1 : 0];
-  const second = picked[answers.q3 === "3" ? 2 : 3];
+  // 이유는 판정 방향에 맞는 답만: 지금 사도는 가장 긍정인 답 2개, 나머지는 가장 부정인 답 2개.
+  // 예산이 빡빡하면 예산 조각을 꼭 넣는다. 같은 코드면 Q1 → Q4 → Q2 → Q3 순.
+  // 기다려도에서 부정인 답이 하나뿐이면 조각도 하나
+  const buy = verdict === "buy";
+  const must = (i: number) => (i === 2 && codes[i] === "3" ? 1 : 0);
+  const used = [0, 3, 1, 2]
+    .filter((i) => (buy ? codes[i] === "1" : codes[i] !== "1"))
+    .sort((a, b) => must(b) - must(a) || (buy ? 0 : Number(codes[b]) - Number(codes[a])))
+    .slice(0, 2)
+    .sort((a, b) => a - b)
+    .map((i) => picked[i]);
 
   return {
     verdict,
     label: VERDICT_LABEL[VERDICT_OF[verdict]],
-    reason: `${first.piece} ${second.piece}`,
-    chips: [first.chip, second.chip],
+    reason: used.map((o, i) => (i < used.length - 1 ? o.and : o.end)).join(" "),
+    chips: used.map((o) => o.chip),
     rows: questions.map((q, i) => ({ topic: q.topic, answerLabel: picked[i].label, lean: LEAN[codes[i]] })),
   };
 }

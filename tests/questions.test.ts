@@ -11,7 +11,7 @@ test("질문 4개, 선택지는 1·2·3이고 문장·이유 조각·칩이 모�
     assert.deepEqual(qs.map((q) => q.key), ["when", "have", "budget", "soldout"]);
     for (const q of qs) {
       assert.deepEqual(q.options.map((o) => o.code), ["1", "2", "3"]);
-      for (const o of q.options) assert.ok(o.label && o.piece && o.chip);
+      for (const o of q.options) assert.ok(o.label && o.chip && o.and.endsWith("고") && o.end.endsWith("요."), o.label);
     }
   }
 });
@@ -41,7 +41,7 @@ test("금지어가 없다", () => {
   for (const c of CATEGORIES)
     for (const name of ["", "운동화", "토트백"])
       for (const q of questionsFor(c, name)) {
-        const text = [q.topic, q.title, q.why, ...q.options.flatMap((o) => [o.label, o.piece, o.chip])].join(" ");
+        const text = [q.topic, q.title, q.why, ...q.options.flatMap((o) => [o.label, o.and, o.end, o.chip])].join(" ");
         assert.doesNotMatch(text, /손해|짐|아까|비싸|불편|넘었|큰 금액|undefined/);
       }
 });

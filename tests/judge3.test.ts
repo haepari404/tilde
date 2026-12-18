@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CATEGORIES } from "../lib/category.ts";
 import { judge3, type Answers3 } from "../lib/judge3.ts";
-import type { Code } from "../lib/questions.ts";
+import { questionsFor, type Code } from "../lib/questions.ts";
 
 const A = (s: string): Answers3 => {
   const [q1, q2, q3, q4] = s.split("·") as Code[];
@@ -25,14 +25,19 @@ test("예시 판정", () => {
   for (const [a, want] of Object.entries(cases)) assert.equal(judge3("living", A(a)).verdict, want, a);
 });
 
-test("모든 이유는 '요.'로 끝나고 금지어가 없으며 칩은 2개, rows는 4개", () => {
+test("모든 조합: 이유는 '요.'로 끝나고 금지어가 없으며, 판정 방향에 맞는 답의 칩만 쓴다", () => {
   for (const c of CATEGORIES)
     for (const name of ["", "운동화", "토트백"])
       for (const a of ALL) {
         const r = judge3(c, a, name);
+        const codes = [a.q1, a.q2, a.q3, a.q4];
         assert.ok(r.reason.endsWith("요."), r.reason);
         assert.doesNotMatch([r.label, r.reason, ...r.chips].join(" "), /손해|짐|아까|비싸|불편|넘었|큰 금액|undefined|#/);
-        assert.equal(r.chips.length, 2);
+        const questions = questionsFor(c, name);
+        const usedCodes = r.chips.map((chip) => codes[questions.findIndex((q, i) => q.options.find((o) => o.code === codes[i])!.chip === chip)]);
+        for (const code of usedCodes) assert.ok(r.verdict === "buy" ? code === "1" : code !== "1", r.reason);
+        assert.equal(r.chips.length, r.verdict !== "buy" && codes.filter((x) => x !== "1").length === 1 ? 1 : 2);
+        if (a.q3 === "3") assert.ok(r.chips.includes("이번 달은 빡빡함"), r.reason);
         assert.equal(r.rows.length, 4);
       }
 });
@@ -45,7 +50,11 @@ test("1·1·1·1의 문구·이유·칩·rows", () => {
   assert.deepEqual(r.rows[0], { topic: "둘 자리", answerLabel: "받자마자 바로 꺼내 쓸 자리가 있어요", lean: "사는 쪽" });
 });
 
-test("이유 조각 고르기: Q1·Q2는 더 부정적인 쪽(같으면 Q1), 예산이 빡빡하면 Q3 조각", () => {
-  assert.deepEqual(judge3("fashion", A("1·2·3·1")).chips, ["핏·소재 다름", "이번 달은 빡빡함"]);
-  assert.deepEqual(judge3("fashion", A("2·2·2·3")).chips, ["일정 맞으면 입음", "품절돼도 괜찮음"]);
+test("이유 조각 고르기 예시", () => {
+  const reason = (s: string) => judge3("living", A(s)).reason;
+  assert.equal(reason("3·3·1·1"), "아직 어디에 둘지 구체적이진 않고 이미 비슷한 용도의 물건이 있어요.");
+  assert.equal(reason("1·1·3·3"), "이번 달 예산은 넉넉하진 않고 품절돼도 크게 아쉽지 않은 정도예요.");
+  assert.equal(reason("1·1·3·1"), "이번 달 예산은 넉넉하진 않아요.");
+  assert.equal(reason("2·2·2·1"), "상황이 맞으면 잘 쓸 것 같고 비슷한 건 있지만 쓰임이 달라요.");
+  assert.equal(reason("2·2·1·1"), "예산도 무리 없는 선이고 품절되면 아쉬울 만큼 마음에 남은 상태예요.");
 });
