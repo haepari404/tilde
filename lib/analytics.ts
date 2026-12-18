@@ -99,6 +99,10 @@ const real = (decisionId: string, rejudge?: boolean): Common => ({ isSample: fal
 export const trackProductSubmitted = (decisionId: string, mall: Mall, price: number, category: Category, categorySource: "auto" | "manual") =>
   track("product_submitted", real(decisionId), { shop: shopCode(mall), price_range: priceRange(price), category, category_source: categorySource });
 
+/** 1번 질문의 "바꾸기" 시트에서 카테고리를 바꿈 */
+export const trackCategoryChanged = (decisionId: string, from: Category, to: Category, rejudge?: boolean) =>
+  track("category_changed", real(decisionId, rejudge), { from, to });
+
 /** 질문에 답함(질문 4개). answer는 질문 코드값. 답을 바꾸면 같은 step의 이벤트가 또 온다 → 집계는 decision_id+step의 마지막 이벤트를 최종 답으로 본다 */
 export const trackQuestionAnswered = (decisionId: string, step: 1 | 2 | 3 | 4, question: QuestionKey, answer: string, rejudge?: boolean) =>
   track("question_answered", real(decisionId, rejudge), { step, question, answer, question_set: QUESTION_SET });

@@ -2,12 +2,11 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { guessCategory } from "@/lib/category";
-import { categoryFor, groupLabel, groupOf, type Group } from "@/lib/group";
+import { CATEGORY_LABEL, guessCategory, type Category } from "@/lib/category";
 import { questionsFor } from "@/lib/questions";
 import type { Answers4, Item } from "@/lib/types";
 import { loadSaved } from "@/lib/saved";
-import { trackProductSubmitted, trackQuestionAnswered } from "@/lib/analytics";
+import { trackCategoryChanged, trackProductSubmitted, trackQuestionAnswered } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { priceRange, shopCode } from "@/lib/tracking";
 import { goHome } from "@/lib/nav";
@@ -45,7 +44,7 @@ export function TryFlow() {
       const id = crypto.randomUUID();
       submittedAs.current = signature;
       setDecisionId(id);
-      trackProductSubmitted(id, next.mall, next.price, next.category ?? "etc", "auto");
+      trackProductSubmitted(id, next.mall, next.price, next.category ?? "living", "auto");
     }
     go(1);
   }
@@ -62,7 +61,7 @@ export function TryFlow() {
     window.history.replaceState(null, "", found ? "/try?step=1" : "/try");
   }, [againId]);
 
-  const category = item?.category ?? "etc";
+  const category = item?.category ?? "living";
   const questions = questionsFor(category, item?.name);
   const complete = questions.every((q) => answers[q.key]);
   let step = Number(params.get("step") ?? 0);
@@ -77,10 +76,11 @@ export function TryFlow() {
     submittedAs.current = "";
   }
 
-  function pickGroup(group: Group) {
+  function pickCategory(next: Category) {
     setSheet(false);
-    if (!item || group === groupOf(category)) return;
-    setItem({ ...item, category: categoryFor(group, category) });
+    if (!item || next === category) return;
+    if (decisionId) trackCategoryChanged(decisionId, category, next, rejudge);
+    setItem({ ...item, category: next });
     setAnswers({});
   }
 
@@ -109,13 +109,13 @@ export function TryFlow() {
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-bold">{item.name}</p>
               <p className="truncate text-xs text-sub">
-                {step > 1 && `${groupLabel(category)} · `}
+                {step > 1 && `${CATEGORY_LABEL[category]} · `}
                 {item.mall} · {formatPrice(item.price)}
               </p>
             </div>
             {step === 1 && (
               <button type="button" onClick={() => setSheet(true)} className="min-h-9 shrink-0 rounded-full border border-line px-2.5 text-xs text-sub">
-                <b className="font-bold text-ink">{groupLabel(category)}</b> · <span className="underline">바꾸기</span>
+                <b className="font-bold text-ink">{CATEGORY_LABEL[category]}</b> · <span className="underline">바꾸기</span>
               </button>
             )}
           </div>
@@ -145,7 +145,7 @@ export function TryFlow() {
           <button type="button" onClick={() => (step === 1 ? goHome(router) : go(step - 1))} className="mx-auto mt-auto min-h-11 px-4 py-6 text-xs text-sub underline">
             {step === 1 ? "처음으로" : "이전 질문"}
           </button>
-          {sheet && <CategorySheet current={groupOf(category)} onPick={pickGroup} onClose={() => setSheet(false)} />}
+          {sheet && <CategorySheet current={category} onPick={pickCategory} onClose={() => setSheet(false)} />}
         </div>
       )}
 

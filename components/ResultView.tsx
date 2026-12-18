@@ -16,7 +16,7 @@ import { linkClass, primaryClass } from "./ui";
 
 export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { item: Item; answers: Answers4; decisionId: string; onRestart: () => void; rejudge?: boolean }) {
   const router = useRouter();
-  const category = item.category ?? "etc";
+  const category = item.category ?? "living";
   const { verdict, reason, chips, score, topKey } = judge(category, answers, item.name);
   const entry = (): SavedItem => ({ ...item, category, answers, qset: 3, reason, chips, decidedAt: Date.now(), verdict: verdictCode(verdict) });
   const [failed, setFailed] = useState(false);

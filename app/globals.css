@@ -10,6 +10,7 @@
   --color-line: #3a2c34;
   --color-pink: #f45b96;
   --color-on-pink: #ffffff;
+  --color-dim: rgb(0 0 0 / 0.6); /* 시트 뒤 */
   /* 판정 3단계: 같은 로즈를 흰색에 섞은 단계 */
   --color-verdict-buy: #f45b96;
   --color-verdict-wait: #f9a5c5;

@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CATEGORIES } from "../lib/category.ts";
-import { categoryFor, groupOf } from "../lib/group.ts";
 import { questionsFor } from "../lib/questions.ts";
 
 test("모든 카테고리가 질문 4개, 보기 3개(+1 / 0 / -1)", () => {
@@ -23,10 +22,7 @@ test("패션 1번은 Figma 문구, 신발·가방은 동사와 물건 이름이 
   assert.equal(t("레더 토트백"), "이 가방, 이번 주에 바로 꺼내 들 날이 있나요?");
 });
 
-test("카테고리 3묶음: 예산·품절 질문은 공통, 고른 묶음과 같으면 내부 카테고리를 유지", () => {
-  assert.deepEqual(CATEGORIES.map(groupOf), ["fashion", "beauty", "home", "home", "beauty"]);
-  assert.equal(categoryFor("home", "tech"), "tech");
-  assert.equal(categoryFor("home", "fashion"), "living");
-  assert.equal(categoryFor("beauty", "etc"), "etc");
+test("카테고리는 3개, 예산·품절 질문은 공통", () => {
+  assert.deepEqual(CATEGORIES, ["fashion", "living", "beauty"]);
   for (const c of CATEGORIES) assert.deepEqual(questionsFor(c).slice(2), questionsFor("fashion").slice(2));
 });

@@ -1,6 +1,5 @@
 // 질문 4개. 질문 화면, 판정(score.ts), 결과의 "왜 이렇게 나왔는지"가 같이 쓴다
 import { verbFor, type Category } from "./category.ts";
-import { groupOf, type Group } from "./group.ts";
 
 export type Points = 1 | 0 | -1;
 export type Option = {
@@ -22,7 +21,7 @@ const o = (code: string, points: Points, label: string, chip: string, and: strin
 /** 패션의 물건 이름 (옷 / 신발 / 가방). 동사(verbFor)를 따른다 */
 const thing = (verb: string) => (verb === "신을" ? "신발" : verb === "들" ? "가방" : "옷");
 
-const WHEN: Record<Group, (verb: string) => Question> = {
+const WHEN: Record<Category, (verb: string) => Question> = {
   fashion: (v) => ({
     key: "when",
     tag: `${v} 날`,
@@ -34,7 +33,7 @@ const WHEN: Record<Group, (verb: string) => Question> = {
       o("none", -1, `아직 언제 ${v === "들" ? "들지" : v === "신을" ? "신을지" : "입을지"} 코디가 안 떠올라요`, "코디는 아직", `${v} 날이 아직 안 떠오르고`, `${v} 날은 아직 안 떠오르지만`, `${v} 날이 아직 안 떠올라요`),
     ],
   }),
-  home: () => ({
+  living: () => ({
     key: "when",
     tag: "둘 자리",
     title: "이거 들이면, 당장 어디에\n둘지 자리가 보이나요?",
@@ -70,7 +69,7 @@ const similar = (tag: string, title: string, why: string, labels: [string, strin
   ],
 });
 
-const HAVE: Record<Group, (verb: string) => Question> = {
+const HAVE: Record<Category, (verb: string) => Question> = {
   fashion: (v) => {
     const t = thing(v);
     return similar(
@@ -80,7 +79,7 @@ const HAVE: Record<Group, (verb: string) => Question> = {
       ["전혀 없는 새로운 스타일이에요", "비슷한 건 있는데 핏이나 소재가 달라요", `거의 똑같은 ${t}이 이미 있어요`],
     );
   },
-  home: () => similar("겹치는 물건", "집에 같은 일을 하는\n물건이 있나요?", "집에 없는 물건일수록 새로 들일 이유가 커져요.", ["전혀 없는 새로운 물건이에요", "비슷한 건 있는데 기능이나 모양이 달라요", "거의 똑같은 게 이미 있어요"]),
+  living: () => similar("겹치는 물건", "집에 같은 일을 하는\n물건이 있나요?", "집에 없는 물건일수록 새로 들일 이유가 커져요.", ["전혀 없는 새로운 물건이에요", "비슷한 건 있는데 기능이나 모양이 달라요", "거의 똑같은 게 이미 있어요"]),
   beauty: () => similar("겹치는 제품", "파우치에 비슷한 색이나\n제품이 있나요?", "없는 제품일수록 새로 들일 이유가 커져요.", ["전혀 없는 새로운 제품이에요", "비슷한 건 있는데 색이나 질감이 달라요", "거의 똑같은 게 이미 있어요"]),
 };
 
@@ -110,7 +109,6 @@ const SOLDOUT: Question = {
 
 /** 카테고리에 맞는 질문 4개 (when, have, budget, soldout 순서) */
 export const questionsFor = (category: Category, name?: string): Question[] => {
-  const group = groupOf(category);
   const verb = verbFor(category, name);
-  return [WHEN[group](verb), HAVE[group](verb), BUDGET, SOLDOUT];
+  return [WHEN[category](verb), HAVE[category](verb), BUDGET, SOLDOUT];
 };

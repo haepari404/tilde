@@ -1,5 +1,4 @@
-import type { Category } from "@/lib/category";
-import { groupLabel, groupOf } from "@/lib/group";
+import { CATEGORY_LABEL, type Category } from "@/lib/category";
 import { VERDICT_LABEL, type Verdict } from "@/lib/verdict";
 import { verdictCard } from "./ui";
 
@@ -8,10 +7,10 @@ export function VerdictCard({ verdict, category, reason, chips }: { verdict: Ver
   return (
     <div className={`relative min-h-[202px] overflow-hidden rounded-verdict p-5 ${verdictCard[verdict]}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/card-${groupOf(category)}.svg`} alt="" className="pointer-events-none absolute top-3 right-[7px] h-24 w-[110px]" />
+      <img src={`/card-${category}.svg`} alt="" className="pointer-events-none absolute top-3 right-[7px] h-24 w-[110px]" />
       <div className="relative flex items-center justify-between">
         <span className="text-xs font-bold">TILDA</span>
-        <span className="rounded-full bg-[var(--card-chip)] px-[11px] py-0.5 text-xs font-bold">{groupLabel(category)}</span>
+        <span className="rounded-full bg-[var(--card-chip)] px-[11px] py-0.5 text-xs font-bold">{CATEGORY_LABEL[category]}</span>
       </div>
       <h1 className="relative mt-3 text-2xl font-bold">{VERDICT_LABEL[verdict]}</h1>
       <p className="relative mt-2 text-base">{reason}</p>
