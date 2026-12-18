@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerCode, priceRange, recordingOffFrom, shopCode, sourceFrom, verdictCode } from "../lib/tracking.ts";
+import { answerCode, priceRange, recordingOffFrom, shopCode, sourceFrom, verdictCode, msRange, sizeKbRange } from "../lib/tracking.ts";
 
 test("쇼핑몰은 정해진 식별값, 가격은 구간으로만", () => {
   assert.deepEqual((["무신사", "29CM", "지그재그", "에이블리", "오늘의집", "기타"] as const).map(shopCode), ["musinsa", "29cm", "zigzag", "ably", "ohouse", "etc"]);
@@ -31,4 +31,9 @@ test("기록 끄기: ?me=1 켬, ?me=0 해제, 없으면 저장된 값", () => {
   assert.equal(recordingOffFrom("", "1"), true);
   assert.equal(recordingOffFrom("?step=2", null), false);
   assert.equal(recordingOffFrom("?me=x", null), false);
+});
+
+test("사진 크기와 읽기 시간은 구간으로만", () => {
+  assert.deepEqual([0, 299_999, 300_000, 1_000_000, 1_000_001].map(sizeKbRange), ["under_300", "under_300", "300_1000", "300_1000", "over_1000"]);
+  assert.deepEqual([0, 2_999, 3_000, 8_000, 8_001].map(msRange), ["under_3s", "under_3s", "3_8s", "3_8s", "over_8s"]);
 });

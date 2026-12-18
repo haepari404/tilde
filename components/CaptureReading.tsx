@@ -3,8 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { CAPTURE_COUNT_KEY, CAPTURE_KEY, DEVICE_DAILY_CAP, nextCount, type CaptureResult } from "@/lib/capture";
+import { trackCaptureParsed } from "@/lib/analytics";
 import { goHome } from "@/lib/nav";
 import { Header } from "./ui";
+import { useAbandon } from "./useAbandon";
 
 const TIMEOUT_MS = 15_000;
 
@@ -24,7 +26,18 @@ async function readCapture(): Promise<CaptureResult | null> {
   const image = sessionStorage.getItem(CAPTURE_KEY);
   sessionStorage.removeItem(CAPTURE_KEY);
   if (!image) return null;
-  if (!takeDeviceQuota()) return { ok: false, reason: "limit" };
+  const readId = crypto.randomUUID();
+  if (!takeDeviceQuota()) {
+    trackCaptureParsed(readId, { failure: "limit" }, { byDevice: true });
+    return { ok: false, reason: "limit" };
+  }
+  const started = Date.now();
+  const result = await send(image);
+  trackCaptureParsed(readId, result.ok ? { items: result.items } : { failure: result.reason }, { ms: Date.now() - started });
+  return result;
+}
+
+async function send(image: string): Promise<CaptureResult> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
@@ -41,6 +54,7 @@ async function readCapture(): Promise<CaptureResult | null> {
 /** 캡처를 읽는 동안의 화면. onDone은 읽기가 끝났을 때(사진이 없어도) 한 번 부른다 */
 export function CaptureReading({ onDone }: { onDone: (result: CaptureResult | null) => void }) {
   const router = useRouter();
+  useAbandon("reading");
   // 개발 모드에서 effect가 두 번 돌아도 요청은 한 번
   const request = useRef<Promise<CaptureResult | null>>(null);
 

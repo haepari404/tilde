@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { trackCtaClicked, trackHomeViewed } from "@/lib/analytics";
+import { trackCaptureStarted, trackCtaClicked, trackHomeViewed } from "@/lib/analytics";
 import { CAPTURE_KEY } from "@/lib/capture";
 import { isDue } from "@/lib/due";
 import { shrinkImage } from "@/lib/image";
@@ -25,6 +25,8 @@ export function Home() {
     event.target.value = ""; // 같은 사진을 다시 골라도 반응하게
     if (!file) return;
     const image = await shrinkImage(file);
+    // data URL의 base64 길이로 줄인 뒤 크기를 구한다
+    trackCaptureStarted(image ? Math.floor(((image.length - image.indexOf(",") - 1) * 3) / 4) : undefined);
     let stored = false;
     try {
       if (image) {

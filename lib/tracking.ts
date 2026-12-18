@@ -43,3 +43,9 @@ export function recordingOffFrom(search: string, stored: string | null) {
   if (me === "0") return false;
   return stored === "1";
 }
+
+/** 줄인 사진의 크기 구간 */
+export const sizeKbRange = (bytes: number) => (bytes < 300_000 ? "under_300" : bytes <= 1_000_000 ? "300_1000" : "over_1000");
+
+/** 사진을 읽는 데 걸린 시간 구간 */
+export const msRange = (ms: number) => (ms < 3_000 ? "under_3s" : ms <= 8_000 ? "3_8s" : "over_8s");

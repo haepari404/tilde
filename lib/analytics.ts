@@ -1,5 +1,6 @@
 import mixpanel from "mixpanel-browser";
-import { priceRange, recordingOffFrom, rejudgeProps, shopCode, sourceFrom, verdictCode } from "./tracking";
+import { msRange, priceRange, recordingOffFrom, rejudgeProps, shopCode, sizeKbRange, sourceFrom, verdictCode } from "./tracking";
+import type { CaptureFailure, CaptureItem, EditedField } from "./capture";
 import type { Category } from "./category";
 import type { QuestionKey } from "./questions";
 import type { Mall, SavedVerdict } from "./types";
@@ -153,6 +154,43 @@ export function trackHomeViewed() {
   }
   track("home_viewed", { isSample: false });
 }
+
+// 캡처 흐름. 상품명·가격 숫자·이미지는 보내지 않는다
+
+/** 홈에서 사진을 골랐을 때. bytes는 줄인 사진의 크기 (줄이지 못했으면 없음) */
+export const trackCaptureStarted = (bytes?: number) =>
+  track("capture_started", { isSample: false }, bytes === undefined ? {} : { size_kb_range: sizeKbRange(bytes) });
+
+type Parsed = { items: CaptureItem[] } | { failure: CaptureFailure };
+
+/** 읽기가 끝났을 때, 읽기 한 번에 한 번. ms는 서버에 보냈을 때만, byDevice는 기기 한도로 안 보낸 경우 */
+export function trackCaptureParsed(readId: string, parsed: Parsed, { ms, byDevice }: { ms?: number; byDevice?: boolean } = {}) {
+  if (!once(`parsed|${readId}`)) return;
+  track("capture_parsed", { isSample: false }, {
+    ...("items" in parsed
+      ? {
+          result: "success",
+          item_count: parsed.items.length,
+          price_found: parsed.items[0].price !== null,
+          mall: shopCode(parsed.items[0].mall),
+          category: parsed.items[0].category,
+        }
+      : { result: parsed.failure, price_found: false }),
+    ...(ms !== undefined && { ms_range: msRange(ms) }),
+    ...(byDevice && { limit_by: "device" }),
+  });
+}
+
+export const trackCaptureConfirmed = (edited: EditedField[], pickedIndex: number, itemCount: number) => {
+  if (notDoubleTap("capture-confirmed")) {
+    track("capture_confirmed", { isSample: false }, { edited_fields: edited, edited_count: edited.length, picked_index: pickedIndex, item_count: itemCount });
+  }
+};
+
+/** 확인 화면이나 읽는 중 화면에서 나감 */
+export const trackCaptureAbandoned = (at: "reading" | "confirm") => {
+  if (notDoubleTap(`abandon|${at}`)) track("capture_abandoned", { isSample: false }, { at });
+};
 
 /** 홈에서 "직접 입력하기"를 누름 */
 export const trackCtaClicked = () => {

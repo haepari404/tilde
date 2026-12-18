@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanItems, DEVICE_DAILY_CAP, nextCount } from "../lib/capture.ts";
+import { cleanItems, DEVICE_DAILY_CAP, editedFields, nextCount } from "../lib/capture.ts";
 
 const item = (extra: object) => ({ name: "니트", price: 59000, mall: "무신사", category: "fashion", ...extra });
 
@@ -28,4 +28,11 @@ test("기기 하루 횟수: 같은 날은 하나씩, 날짜가 바뀌거나 값�
   for (const bad of [{ day: "2026-12-19", n: "3" }, { day: "2026-12-19", n: -5 }, "x"]) assert.equal(nextCount(bad, "2026-12-19").n, 1);
   assert.equal(DEVICE_DAILY_CAP, 20);
   assert.ok(nextCount({ day: "d", n: DEVICE_DAILY_CAP }, "d").n > DEVICE_DAILY_CAP);
+});
+
+test("바뀐 칸: 상품명 앞뒤 공백은 무시, 못 읽은 가격을 넣으면 price", () => {
+  const ai = { name: "니트", price: 59000, mall: "무신사", category: "fashion" } as const;
+  assert.deepEqual(editedFields(ai, { ...ai, name: "  니트 " }), []);
+  assert.deepEqual(editedFields(ai, { name: "가디건", price: 49000, mall: "29CM", category: "living" }), ["name", "price", "mall", "category"]);
+  assert.deepEqual(editedFields({ ...ai, price: null }, { ...ai }), ["price"]);
 });

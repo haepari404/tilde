@@ -2,13 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { CaptureItem } from "@/lib/capture";
+import { trackCaptureConfirmed } from "@/lib/analytics";
+import { editedFields, type CaptureItem } from "@/lib/capture";
 import { CATEGORY_LABEL, type Category } from "@/lib/category";
 import { formatPrice } from "@/lib/format";
 import { goHome } from "@/lib/nav";
 import { MALLS, type Item } from "@/lib/types";
 import { CategorySheet } from "./CategorySheet";
 import { Header, primaryClass } from "./ui";
+import { useAbandon } from "./useAbandon";
 
 type Editing = "mall" | "name" | "price" | null;
 
@@ -29,6 +31,13 @@ export function CaptureConfirm({ items, onSubmit }: { items: CaptureItem[]; onSu
   const name = draft.name.trim();
   const price = Number(draft.price);
   const valid = name !== "" && price > 0;
+  useAbandon("confirm");
+
+  function confirm() {
+    const final = { name, price, mall: draft.mall, category: draft.category };
+    trackCaptureConfirmed(editedFields(items[index], final), index, items.length);
+    onSubmit({ id: crypto.randomUUID(), ...final }, draft.category === items[index].category ? "capture" : "manual");
+  }
 
   // 다른 상품을 고르면 고친 내용은 버린다
   function choose(next: number) {
@@ -144,9 +153,7 @@ export function CaptureConfirm({ items, onSubmit }: { items: CaptureItem[]; onSu
             type="button"
             disabled={!valid}
             className={`${primaryClass} mt-4`}
-            onClick={() =>
-              onSubmit({ id: crypto.randomUUID(), name, price, mall: draft.mall, category: draft.category }, draft.category === items[index].category ? "capture" : "manual")
-            }
+            onClick={confirm}
           >
             네, 이 상품으로 물어봐요
           </button>

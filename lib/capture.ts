@@ -53,6 +53,19 @@ export function cleanItems(raw: unknown): CaptureItem[] {
   return items;
 }
 
+export type EditedField = "name" | "price" | "mall" | "category";
+
+/** 확인 화면에서 AI가 읽은 값과 달라진 칸 (측정용, 값은 담지 않는다). 상품명은 앞뒤 공백만 무시한다 */
+export function editedFields(ai: CaptureItem, final: { name: string; price: number; mall: Mall; category: Category }): EditedField[] {
+  const changed: Record<EditedField, boolean> = {
+    name: final.name.trim() !== ai.name.trim(),
+    price: final.price !== ai.price, // 못 읽은 것(null)을 사람이 넣었으면 고친 것
+    mall: final.mall !== ai.mall,
+    category: final.category !== ai.category,
+  };
+  return (Object.keys(changed) as EditedField[]).filter((field) => changed[field]);
+}
+
 /** 고른 사진을 /try로 넘길 때 쓰는 sessionStorage 키 */
 export const CAPTURE_KEY = "tilde.capture";
 /** 기기별 하루 사용 횟수를 두는 localStorage 키 */
