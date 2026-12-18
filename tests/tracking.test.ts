@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { answerCode, priceRange, recordingOffFrom, shopCode, sourceFrom, verdictCode } from "../lib/tracking.ts";
 
 test("쇼핑몰은 정해진 식별값, 가격은 구간으로만", () => {
-  assert.deepEqual((["무신사", "29CM", "지그재그", "에이블리", "기타"] as const).map(shopCode), ["musinsa", "29cm", "zigzag", "ably", "etc"]);
+  assert.deepEqual((["무신사", "29CM", "지그재그", "에이블리", "오늘의집", "기타"] as const).map(shopCode), ["musinsa", "29cm", "zigzag", "ably", "ohouse", "etc"]);
   assert.deepEqual([19_999, 20_000, 49_999, 50_000, 99_999, 100_000, 199_999, 200_000].map(priceRange), [
     "under_20k", "20k_50k", "20k_50k", "50k_100k", "50k_100k", "100k_200k", "100k_200k", "over_200k",
   ]);

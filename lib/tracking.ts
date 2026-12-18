@@ -3,7 +3,7 @@ import type { Answers, Mall } from "./types.ts";
 import type { Verdict } from "./verdict.ts";
 
 /** 쇼핑몰은 정해진 식별값으로만 보낸다 */
-const SHOP: Record<Mall, string> = { 무신사: "musinsa", "29CM": "29cm", 지그재그: "zigzag", 에이블리: "ably", 기타: "etc" };
+const SHOP: Record<Mall, string> = { 무신사: "musinsa", "29CM": "29cm", 지그재그: "zigzag", 에이블리: "ably", 오늘의집: "ohouse", 기타: "etc" };
 export const shopCode = (mall: Mall) => SHOP[mall];
 
 /** 가격은 구간으로만 보낸다 (원) */
@@ -27,13 +27,8 @@ export const answerCode = <K extends keyof Answers>(key: K, answer: Answers[K]) 
 /** 다시 판단하는 흐름의 이벤트에만 붙는 속성. 첫 판정 흐름의 이벤트에는 붙이지 않는다 */
 export const rejudgeProps = (rejudge?: boolean) => (rejudge ? { is_rejudge: true } : {});
 
-/** 다시 판단의 질문 1개("지금 가격은 어때요?")의 답. question_answered의 answer로 보낸다 */
-export type RecheckChoice = "dropped" | "same" | "check";
-const RECHECK: Record<RecheckChoice, string> = { dropped: "price_dropped", same: "price_same", check: "check_shop" };
-export const recheckCode = (choice: RecheckChoice) => RECHECK[choice];
-
-export const verdictCode = (verdict: Verdict) =>
-  ({ "지금 사요": "buy", 기다려요: "wait", "안 사도 돼요": "skip" })[verdict];
+const VERDICT_CODE = { "지금 사요": "buy", 기다려요: "wait", "안 사도 돼요": "skip" } as const;
+export const verdictCode = (verdict: Verdict) => VERDICT_CODE[verdict];
 
 /** 접속 경로 구분. ?src=ut 로 들어오면 이후 같은 탭에서는 계속 ut, 그 밖에는 general */
 export function sourceFrom(search: string, stored: string | null) {

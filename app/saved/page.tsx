@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { SavedResult } from "@/components/SavedResult";
+import { SavedScreen } from "@/components/SavedScreen";
 
 export default function SavedPage() {
   return (
     <Suspense>
-      <SavedResult />
+      <SavedScreen />
     </Suspense>
   );
 }

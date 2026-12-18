@@ -5,6 +5,7 @@ const SEARCH_URLS: Record<Mall, string> = {
   "29CM": "https://www.29cm.co.kr/store/search?keyword=",
   지그재그: "https://zigzag.kr/search?keyword=",
   에이블리: "https://m.a-bly.com/search?keyword=",
+  오늘의집: "https://ohou.se/search/index?query=",
   기타: "https://search.shopping.naver.com/search/all?query=",
 };
 

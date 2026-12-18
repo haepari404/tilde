@@ -3,43 +3,41 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { guessCategory } from "@/lib/category";
+import { categoryFor, groupLabel, groupOf, type Group } from "@/lib/group";
 import { questionsFor } from "@/lib/questions";
-import type { AnswersV2, Item, SavedItem } from "@/lib/types";
+import type { Answers4, Item } from "@/lib/types";
 import { loadSaved } from "@/lib/saved";
-import { recheckable } from "@/lib/recheck";
 import { trackProductSubmitted, trackQuestionAnswered } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { priceRange, shopCode } from "@/lib/tracking";
 import { goHome } from "@/lib/nav";
-import { guessKind } from "@/lib/kind";
-import { Silhouette } from "./HeroCollage";
+import { CategorySheet } from "./CategorySheet";
 import { ItemForm } from "./ItemForm";
-import { QuestionBand } from "./QuestionBand";
-import { RecheckView } from "./RecheckView";
 import { ResultView } from "./ResultView";
-import { Logo } from "./ui";
+import { Header } from "./ui";
 
-// 단계는 주소의 ?step= 에 둔다 (휴대폰의 뒤로 가기가 이전 단계로 가도록)
-// 0=입력, 1~5=질문, 6=결론
-const COUNT = 5;
+// 단계는 주소의 ?step= 에 둔다. 0=직접 입력, 1~4=질문, 5=결과
+const COUNT = 4;
 const RESULT = COUNT + 1;
 
 export function TryFlow() {
   const router = useRouter();
   const params = useSearchParams();
-  const waitingId = params.get("id");
+  const againId = params.get("id");
   const [item, setItem] = useState<Item | null>(null);
-  const [answers, setAnswers] = useState<Partial<AnswersV2>>({});
+  const [answers, setAnswers] = useState<Partial<Answers4>>({});
   // 상품을 입력할 때 새로 만드는 구매 판단 식별값. 이 판단 흐름의 이벤트에 공통으로 붙는다 (상품 정보와 무관한 임의 값)
   const [decisionId, setDecisionId] = useState<string | null>(null);
   const submittedAs = useRef("");
-  // 목록의 "다시 판단하기"로 들어왔는지. 이 흐름의 이벤트에는 is_rejudge: true가 붙는다
+  // "지금 다시 결정하기"로 들어왔는지. 이 흐름의 이벤트에는 is_rejudge: true가 붙는다
   const [rejudge, setRejudge] = useState(false);
-  // 목표가가 있는 기다려요 상품이면 질문 5개 대신 가격 질문 1개로 다시 판단한다
-  const [recheck, setRecheck] = useState<(SavedItem & { targetPrice: number }) | null>(null);
+  const [sheet, setSheet] = useState(false);
 
-  function submitItem(next: Item, categorySource: "auto" | "manual") {
-    if (next.category !== item?.category) setAnswers({}); // 카테고리가 바뀌면 2·3번 질문이 달라지므로 답을 비운다
+  // 단계를 바꿀 때 방문 기록을 쌓지 않는다(replace)
+  const go = (step: number) => window.history.replaceState(null, "", `/try?step=${step}`);
+
+  function submitItem(next: Item) {
+    if (next.category !== item?.category) setAnswers({});
     setItem(next);
     // 뒤로 갔다가 같은 상품을 다시 제출하면 같은 판단. 쇼핑몰이나 가격 구간이 바뀌면 새 판단으로 본다
     const signature = `${shopCode(next.mall)}|${priceRange(next.price)}`;
@@ -47,28 +45,24 @@ export function TryFlow() {
       const id = crypto.randomUUID();
       submittedAs.current = signature;
       setDecisionId(id);
-      trackProductSubmitted(id, next.mall, next.price, next.category ?? "etc", categorySource);
+      trackProductSubmitted(id, next.mall, next.price, next.category ?? "etc", "auto");
     }
     go(1);
   }
 
-  // 단계를 바꿀 때 방문 기록을 쌓지 않는다(replace). 입력·질문·결과 화면이 기록에 남지 않는다
-  const go = (step: number) => window.history.replaceState(null, "", `/try?step=${step}`);
-
-  // 기다리던 상품을 다시 판단할 때는 질문부터
+  // 저장한 상품을 다시 판단할 때는 1번 질문부터
   useEffect(() => {
-    if (!waitingId) return;
-    const found = loadSaved().find((w) => w.id === waitingId);
+    if (!againId) return;
+    const found = loadSaved().find((s) => s.id === againId);
     if (found) {
       setItem({ id: found.id, name: found.name, price: found.price, mall: found.mall, category: found.category ?? guessCategory(found.name) });
       setRejudge(true);
-      setRecheck(recheckable(found) ? found : null);
-      setDecisionId(crypto.randomUUID()); // 다시 판단하기도 새 판단 흐름 (입력 단계가 없어 product_submitted는 보내지 않는다)
+      setDecisionId(crypto.randomUUID()); // 다시 판단도 새 판단 흐름 (입력 단계가 없어 product_submitted는 보내지 않는다)
     }
     window.history.replaceState(null, "", found ? "/try?step=1" : "/try");
-  }, [waitingId]);
+  }, [againId]);
 
-  const category = item ? (item.category ?? guessCategory(item.name)) : "etc";
+  const category = item?.category ?? "etc";
   const questions = questionsFor(category, item?.name);
   const complete = questions.every((q) => answers[q.key]);
   let step = Number(params.get("step") ?? 0);
@@ -80,82 +74,84 @@ export function TryFlow() {
     setAnswers({});
     setDecisionId(null);
     setRejudge(false);
-    setRecheck(null);
     submittedAs.current = "";
-    window.history.replaceState(null, "", "/try");
   }
 
-  if (waitingId) return null;
+  function pickGroup(group: Group) {
+    setSheet(false);
+    if (!item || group === groupOf(category)) return;
+    setItem({ ...item, category: categoryFor(group, category) });
+    setAnswers({});
+  }
+
+  if (againId) return null;
 
   const question = step >= 1 && step < RESULT ? questions[step - 1] : null;
 
   return (
-    <>
-      <header className="flex items-center gap-1 px-3 pb-1 pt-[calc(env(safe-area-inset-top)+0.25rem)]">
-        <button type="button" aria-label="뒤로 가기" onClick={() => {
-            if (recheck || step === RESULT) goHome(router);
-            else if (step >= 1) go(step - 1);
-            else router.back();
-          }} className="h-11 w-11 text-2xl">
-          ‹
-        </button>
-        <Logo />
-      </header>
+    <div className="flex flex-1 flex-col">
+      <Header />
 
-      {recheck && item && decisionId && <RecheckView item={recheck} decisionId={decisionId} onRestart={restart} />}
-
-      {!recheck && step === 0 && (
-        <ItemForm
-          key={item?.id ?? "new"}
-          initial={item}
-          onSubmit={submitItem}
-        />
+      {step === 0 && (
+        <div className="space-y-4 px-[18px] pt-4 pb-10">
+          <button type="button" aria-expanded onClick={() => goHome(router)} className="flex min-h-[46px] w-full items-center justify-between rounded-2xl border border-line bg-surface px-[15px] text-xs font-bold text-sub">
+            사진이 없다면 직접 입력하기
+            <span aria-hidden>▴</span>
+          </button>
+          <ItemForm key={item?.id ?? "new"} initial={item} onSubmit={submitItem} />
+        </div>
       )}
 
-      {!recheck && question && (
-        <div className="px-5 pt-2">
-          <QuestionBand />
-          {item && (
-            <div className="mb-4 flex items-center gap-3 rounded-xl bg-soft p-2">
-              <Silhouette kind={guessKind(item.name)} className="h-10 w-9 shrink-0 rounded-lg" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold">{item.name}</p>
-                <p className="text-xs text-sub">
-                  {item.mall} · {formatPrice(item.price)}
-                </p>
-              </div>
+      {question && item && (
+        <div className="flex flex-1 flex-col px-[18px] pt-4">
+          <div className="flex items-center gap-3 rounded-2xl bg-surface px-3.5 py-3">
+            <span aria-hidden className="size-11 shrink-0 rounded-lg bg-surface-2" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-base font-bold">{item.name}</p>
+              <p className="truncate text-xs text-sub">
+                {step > 1 && `${groupLabel(category)} · `}
+                {item.mall} · {formatPrice(item.price)}
+              </p>
             </div>
-          )}
-          <p className="text-sm font-bold text-sub">
-            {step}/{COUNT}
+            {step === 1 && (
+              <button type="button" onClick={() => setSheet(true)} className="min-h-9 shrink-0 rounded-full border border-line px-2.5 text-xs text-sub">
+                <b className="font-bold text-ink">{groupLabel(category)}</b> · <span className="underline">바꾸기</span>
+              </button>
+            )}
+          </div>
+          <p className="mt-7 text-xs font-bold text-sub">
+            {step}/{COUNT} · <span className="text-pink">{question.tag}</span>
           </p>
-          <h1 className="mt-2 text-2xl font-extrabold">{question.title}</h1>
-          <p className="mt-2 text-sm text-sub">{question.why}</p>
-          <div className="mt-6 space-y-3">
+          <h1 className="mt-2 text-2xl font-bold whitespace-pre-line">{question.title}</h1>
+          <p className="mt-1.5 text-base text-sub">{question.why}</p>
+          <div className="mt-6 space-y-2.5">
             {question.options.map((option) => (
               <button
                 key={`${question.key}-${option.code}`}
                 type="button"
+                data-answer={option.code}
                 aria-pressed={answers[question.key] === option.code}
                 onClick={() => {
                   setAnswers((a) => ({ ...a, [question.key]: option.code }));
-                  if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3 | 4 | 5, question.key, option.code, rejudge);
+                  if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3 | 4, question.key, option.code, rejudge);
                   go(step + 1);
                 }}
-                className={`h-16 w-full rounded-2xl border text-base font-bold ${
-                  answers[question.key] === option.code ? "border-ink bg-soft text-ink" : "border-line"
-                }`}
+                className={`w-full rounded-2xl border bg-surface p-[18px] text-left text-base font-bold ${answers[question.key] === option.code ? "border-pink" : "border-line"}`}
               >
                 {option.label}
               </button>
             ))}
           </div>
+          <button type="button" onClick={() => (step === 1 ? goHome(router) : go(step - 1))} className="mx-auto mt-auto min-h-11 px-4 py-6 text-xs text-sub underline">
+            {step === 1 ? "처음으로" : "이전 질문"}
+          </button>
+          {sheet && <CategorySheet current={groupOf(category)} onPick={pickGroup} onClose={() => setSheet(false)} />}
         </div>
       )}
 
-      {!recheck && step === RESULT && item && complete && decisionId && (
-        <ResultView item={item} answers={answers as AnswersV2} decisionId={decisionId} onRestart={restart} rejudge={rejudge} />
+      {step === RESULT && item && complete && decisionId && (
+        <ResultView item={item} answers={answers as Answers4} decisionId={decisionId} onRestart={restart} rejudge={rejudge} />
       )}
-    </>
+    </div>
   );
 }
