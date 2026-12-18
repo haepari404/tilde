@@ -40,7 +40,8 @@ export function judge3(category: Category, answers: Answers3, name?: string): Ju
   const picked = questions.map((q, i) => q.options.find((o) => o.code === codes[i])!);
 
   // 지금 사도는 가장 긍정인 답 2개, 안 사도는 가장 부정인 답 2개 ("~고"로 잇는다).
-  // 기다려도는 가장 긍정인 답 1개 + 가장 부정인 답 1개 ("~지만"으로 잇는다).
+  // 기다려도는 가장 긍정인 답 1개 + 가장 부정인 답 1개. 3이 있으면 "~지만", 없으면 "~고"로 잇는다.
+  // 조각 자체에는 "지만"이 없어서(but 제외) 한 문장에 두 번 나오지 않는다
   // 예산이 빡빡하면 예산 조각을 꼭 넣는다. 같은 코드면 Q1 → Q4 → Q2 → Q3 순
   const must = (i: number) => (i === 2 && codes[i] === "3" ? 1 : 0);
   const order = [0, 3, 1, 2];
@@ -58,7 +59,7 @@ export function judge3(category: Category, answers: Answers3, name?: string): Ju
   return {
     verdict,
     label: VERDICT_LABEL[VERDICT_OF[verdict]],
-    reason: `${verdict === "wait" ? `${first.but},` : first.and} ${second.end}`,
+    reason: `${verdict === "wait" && threes > 0 ? `${first.but},` : first.and} ${second.end}`,
     chips: [first.chip, second.chip],
     rows: questions.map((q, i) => ({ topic: q.topic, answerLabel: picked[i].label, lean: LEAN[codes[i]] })),
   };

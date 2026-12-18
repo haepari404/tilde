@@ -39,11 +39,12 @@ test("모든 조합: 이유는 '요.'로 끝나고 금지어가 없으며, 판�
         if (r.verdict === "buy") assert.deepEqual(usedCodes, ["1", "1"], r.reason);
         else if (r.verdict === "skip") assert.deepEqual(usedCodes, ["3", "3"], r.reason);
         else {
-          // 앞은 가장 긍정, 뒤는 가장 부정. "~지만,"으로 잇는다
+          // 앞은 가장 긍정, 뒤는 가장 부정. 3이 있을 때만 "~지만,"으로 잇는다
           assert.deepEqual(usedCodes.map(Number), [Math.min(...values), Math.max(...values)], r.reason);
-          assert.match(r.reason, /지만, /);
+          assert.equal(r.reason.includes("지만, "), codes.includes("3"), r.reason);
         }
         assert.equal(r.chips.length, 2);
+        assert.ok(r.reason.split("지만").length <= 2, r.reason);
         if (a.q3 === "3") assert.ok(r.chips.includes("이번 달은 빡빡함"), r.reason);
         assert.equal(r.rows.length, 4);
       }
@@ -62,7 +63,7 @@ test("이유 조각 고르기 예시", () => {
   assert.equal(reason("3·3·1·1"), "아직 어디에 둘지 구체적이진 않고 이미 비슷한 용도의 물건이 있어요.");
   assert.equal(reason("1·1·3·3"), "이번 달 예산은 넉넉하진 않고 품절돼도 크게 아쉽지 않은 정도예요.");
   assert.equal(reason("1·1·3·1"), "받자마자 바로 쓸 자리가 분명하지만, 이번 달 예산은 넉넉하진 않아요.");
-  assert.equal(reason("2·2·2·1"), "품절되면 아쉬울 만큼 마음에 남은 상태지만, 상황이 맞으면 잘 쓸 것 같아요.");
+  assert.equal(reason("2·2·2·1"), "품절되면 아쉬울 만큼 마음에 남은 상태이고 상황이 맞으면 잘 쓸 것 같아요.");
   assert.equal(judge3("fashion", A("1·1·3·1")).reason, "이번 주 바로 입을 자리가 있지만, 이번 달 예산은 넉넉하진 않아요.");
   assert.equal(reason("2·2·1·1"), "예산도 무리 없는 선이고 품절되면 아쉬울 만큼 마음에 남은 상태예요.");
 });
