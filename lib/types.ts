@@ -40,7 +40,7 @@ export type SavedItem = Item & {
   targetPrice?: number;
   droppedBelowTarget?: boolean;
   /** 저장 시점의 이유 문장과 칩 (저장한 결과는 다시 계산하지 않는다) */
-  qset?: 3;
+  qset?: 2 | 3;
   reason?: string;
   chips?: string[];
 };

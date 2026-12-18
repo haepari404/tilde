@@ -12,7 +12,8 @@ export const VERDICT_OF = { buy: "지금 사요", wait: "기다려요", skip: "�
 /** 저장한 결론을 그대로 보여 준다. 답이 온전하지 않으면 null (다시 판단해야 한다) */
 export function savedCard(item: SavedItem): Card | null {
   const verdict = VERDICT_OF[item.verdict];
-  if (isV3(item)) return { verdict, reason: item.reason, chips: item.chips, rows: rowsFor(item.category, item.answers, item.name) };
+  // 저장한 문장이 있으면 그대로 (예전 질문 5개로 저장한 것 포함). 답이 지금 질문과 맞을 때만 펼쳐 보기
+  if (item.reason) return { verdict, reason: item.reason, chips: item.chips ?? [], rows: isV3(item) ? rowsFor(item.category, item.answers, item.name) : undefined };
   const answers = answersOf(item);
   if (!answers) return null;
   const reason = item.verdict === "wait" ? waitReason(answers).reason : judge(answers).reason;

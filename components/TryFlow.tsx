@@ -88,9 +88,11 @@ export function TryFlow() {
 
   const question = step >= 1 && step < RESULT ? questions[step - 1] : null;
 
+  const back = () => (step === 1 ? goHome(router) : go(step - 1));
+
   return (
     <div className="flex flex-1 flex-col">
-      <Header />
+      <Header onBack={question ? back : undefined} />
 
       {step === 0 && (
         <div className="space-y-4 px-[18px] pt-4 pb-10">
@@ -120,7 +122,7 @@ export function TryFlow() {
             )}
           </div>
           <p className="mt-7 text-xs font-bold text-sub">
-            {step}/{COUNT} · <span className="text-pink">{question.tag}</span>
+            {step}/{COUNT} · <span className="text-pink">{question.topic}</span>
           </p>
           <h1 className="mt-2 text-2xl font-bold whitespace-pre-line">{question.title}</h1>
           <p className="mt-1.5 text-base text-sub">{question.why}</p>
@@ -136,13 +138,13 @@ export function TryFlow() {
                   if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3 | 4, question.key, option.code, rejudge);
                   go(step + 1);
                 }}
-                className={`w-full rounded-2xl border bg-surface p-[18px] text-left text-base font-bold ${answers[question.key] === option.code ? "border-pink" : "border-line"}`}
+                className={`w-full rounded-2xl border bg-surface p-[18px] text-left text-base font-bold ${answers[question.key] === option.code ? "border-[1.5px] border-pink" : "border-line"}`}
               >
                 {option.label}
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => (step === 1 ? goHome(router) : go(step - 1))} className="mx-auto mt-auto min-h-11 px-4 py-6 text-xs text-sub underline">
+          <button type="button" onClick={back} className="mx-auto mt-auto min-h-11 px-4 py-6 text-xs text-sub underline">
             {step === 1 ? "처음으로" : "이전 질문"}
           </button>
           {sheet && <CategorySheet current={category} onPick={pickCategory} onClose={() => setSheet(false)} />}

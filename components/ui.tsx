@@ -19,15 +19,24 @@ export const verdictCard: Record<Verdict, string> = {
 };
 
 /** 위쪽 줄: 로고와 "다시 볼 상품 N". count를 주면 그 값을 쓰고, 0이면 버튼을 숨긴다 */
-export function Header({ active = false, count }: { active?: boolean; count?: number }) {
+export function Header({ active = false, count, onBack }: { active?: boolean; count?: number; onBack?: () => void }) {
   const [stored, setStored] = useState(0);
   useEffect(() => setStored(loadSaved().length), []);
   const n = count ?? stored;
   return (
     <header className="flex min-h-9 items-center justify-between px-[18px] pt-[calc(env(safe-area-inset-top)+1.5rem)]">
-      <Link href="/" className="flex h-9 items-center text-lg font-bold text-pink">
-        TILDA
-      </Link>
+      <div className="flex items-center gap-1">
+        {onBack && (
+          <button type="button" aria-label="뒤로 가기" onClick={onBack} className="-ml-2.5 flex size-9 items-center justify-center">
+            <svg viewBox="0 0 24 24" aria-hidden className="size-6 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+        )}
+        <Link href="/" className="flex h-9 items-center text-lg font-bold text-pink">
+          TILDA
+        </Link>
+      </div>
       {n > 0 && (
         <Link href="/saved" className={`flex h-9 items-center rounded-full border px-[13px] text-xs font-bold ${active ? "border-pink bg-pink text-bg" : "border-line bg-surface"}`}>
           다시 볼 상품 {n}

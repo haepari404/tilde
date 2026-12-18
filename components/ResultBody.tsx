@@ -33,8 +33,8 @@ export function ResultBody({ item, category, card, children }: { item: Item; cat
                 {card.rows.map((row) => (
                   <li key={row.key}>
                     <p className="flex justify-between text-xs text-sub">
-                      <span>{row.tag}</span>
-                      <span className={`font-bold ${TONE[`${row.points}`][1]}`}>{TONE[`${row.points}`][0]}</span>
+                      <span>{row.topic}</span>
+                      <span className={`font-bold ${TONE[`${row.tone}`][1]}`}>{TONE[`${row.tone}`][0]}</span>
                     </p>
                     <p className="mt-0.5 text-base font-bold">{row.answer}</p>
                   </li>
