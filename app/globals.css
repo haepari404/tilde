@@ -10,6 +10,9 @@
   --color-line: #452734;
   --color-pink: #f45b96;
   --color-on-pink: #ffffff;
+  /* 홈 그림의 뒤 카드만 */
+  --color-art-surface: #20181d;
+  --color-art-line: #3a2c34;
   --color-logo: #e26595; /* 로고, "사는 쪽" */
   --color-card-ink: #161114; /* 밝은 판정 카드의 글자 */
   --color-dim: rgb(0 0 0 / 0.6); /* 시트 뒤 */

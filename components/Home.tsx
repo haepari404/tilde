@@ -46,7 +46,7 @@ export function Home() {
         {/* 사진에서 읽는 기능은 아직 없다. 누르면 안내만 한다 */}
         <button type="button" onClick={() => setNotice(true)} className="mt-11 flex w-full flex-col items-center rounded-2xl border border-dashed border-line bg-surface-2 px-[18px] pt-6 pb-5">
           <span aria-hidden className="relative block h-[92px] w-[152px]">
-            <span className="absolute top-2.5 left-1.5 flex h-20 w-[94px] -rotate-7 flex-col justify-between rounded-2xl border border-line bg-surface p-2.5">
+            <span className="absolute top-2.5 left-1.5 flex h-20 w-[94px] -rotate-7 flex-col justify-between rounded-2xl border border-art-line bg-art-surface p-2.5">
               <span className="h-1.5 w-12 rounded-full bg-surface-2" />
               <span className="h-1.5 w-16 rounded-full bg-surface-2" />
               <span className="h-1.5 w-9 rounded-full bg-surface-2" />
