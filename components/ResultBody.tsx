@@ -28,21 +28,23 @@ export function ResultBody({ item, category, card, onExpand, children }: { item:
                 setOpen(!open);
               }} className="flex h-[39px] w-full items-center justify-between text-[14px] text-sub">
               왜 이렇게 나왔는지 {open ? "접기" : "펼쳐 보기"}
-              <Chevron dir={open ? "up" : "down"} />
+              <Chevron dir="down" className={`size-4 motion-safe:transition-transform motion-safe:duration-300 ${open ? "rotate-180" : ""}`} />
             </button>
-            {open && (
-              <div className="pt-1 pb-4">
-                <p className="text-xs text-sub">내가 고른 기준 전체</p>
-                <dl className="mt-3 space-y-4">
-                  {card.rows.map((row) => (
-                    <div key={row.topic} className="flex items-start gap-3">
-                      <dt className="w-24 shrink-0 text-xs leading-[22px] whitespace-nowrap text-sub">{row.topic}</dt>
-                      <dd className="min-w-0 flex-1 text-right text-base leading-[22px] font-bold">{row.answerLabel}</dd>
-                    </div>
-                  ))}
-                </dl>
+            <div inert={!open} className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+              <div className="overflow-hidden">
+                <div className="pt-1 pb-4">
+                  <p className="text-xs text-sub">내가 고른 기준 전체</p>
+                  <dl className="mt-3 space-y-4">
+                    {card.rows.map((row, i) => (
+                      <div key={row.topic} style={{ animationDelay: `${80 + i * 70}ms` }} className={`flex items-start gap-3 ${open ? "m-rise" : ""}`}>
+                        <dt className="w-24 shrink-0 text-xs leading-[22px] whitespace-nowrap text-sub">{row.topic}</dt>
+                        <dd className="min-w-0 flex-1 text-right text-base leading-[22px] font-bold">{row.answerLabel}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               </div>
-            )}
+            </div>
           </div>
         )}
         <div className="mt-3">{children}</div>

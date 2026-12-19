@@ -130,3 +130,64 @@ input:focus {
   --card-text: var(--color-card-ink);
   --card-chip: color-mix(in srgb, var(--color-on-pink) 55%, transparent);
 }
+
+/* 움직임. "동작 줄이기"를 켠 기기에서는 아무것도 움직이지 않는다.
+   transform 대신 translate·scale·rotate를 따로 써서 기존 회전값과 겹치지 않게 한다 */
+.m-shimmer {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 홈 미니 카드: 살짝 떠 있기 */
+  .m-float {
+    animation: m-float 3.2s ease-in-out infinite;
+  }
+  /* 읽는 중: 사진 위를 지나가는 핑크 빛 */
+  .m-shimmer {
+    display: block;
+    background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--color-pink) 40%, transparent) 50%, transparent 65%);
+    animation: m-shimmer 2s ease-in-out infinite;
+  }
+  .m-slide {
+    animation: m-slide 220ms ease-out backwards;
+  }
+  /* 판정 카드 → 그림 → 칩 → 기준 줄 순서. 늦게 오는 것은 animation-delay로 */
+  .m-pop {
+    animation: m-pop 360ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  }
+  .m-rise {
+    animation: m-rise 300ms ease-out backwards;
+  }
+}
+@keyframes m-float {
+  50% {
+    translate: 2px -4px;
+    rotate: 8deg;
+  }
+}
+@keyframes m-shimmer {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes m-slide {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+}
+@keyframes m-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 12px;
+  }
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}

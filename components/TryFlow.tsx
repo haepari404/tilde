@@ -22,6 +22,9 @@ import { Header } from "./ui";
 // 단계는 주소의 ?step= 에 둔다. 0=직접 입력, 1~4=질문, 5=결과
 const COUNT = 4;
 const RESULT = COUNT + 1;
+// 고른 답이 켜진 것을 보여 주는 시간, 결과 직전에 숨 고르는 시간
+const PICK_MS = 180;
+const BREATH_MS = 500;
 
 export function TryFlow() {
   const router = useRouter();
@@ -37,6 +40,29 @@ export function TryFlow() {
   const [sheet, setSheet] = useState(false);
   // 캡처에서 읽은 상품들. 새로고침하면 사라지고 직접 입력으로 간다
   const [captured, setCaptured] = useState<CaptureItem[] | null>(null);
+
+  // 답을 고르고 다음 화면으로 가기 전까지의 기다림. 그동안은 다른 답을 받지 않는다
+  const pending = useRef<ReturnType<typeof setTimeout>>(null);
+  const [breathing, setBreathing] = useState(false);
+  function cancelNext() {
+    if (pending.current) clearTimeout(pending.current);
+    pending.current = null;
+    setBreathing(false);
+  }
+  useEffect(() => cancelNext, []);
+
+  function next(from: number) {
+    const move = () => {
+      pending.current = null;
+      setBreathing(false);
+      go(from + 1);
+    };
+    pending.current = setTimeout(() => {
+      if (from < COUNT) return move();
+      setBreathing(true);
+      pending.current = setTimeout(move, BREATH_MS);
+    }, PICK_MS);
+  }
 
   // 단계를 바꿀 때 방문 기록을 쌓지 않는다(replace)
   const go = (step: number) => window.history.replaceState(null, "", `/try?step=${step}`);
@@ -107,7 +133,11 @@ export function TryFlow() {
 
   const failure = params.get("capture");
 
-  const back = () => (step === 1 ? goHome(router) : go(step - 1));
+  const back = () => {
+    cancelNext();
+    if (step === 1) goHome(router);
+    else go(step - 1);
+  };
 
   return (
     <div className="flex flex-1 flex-col">
@@ -124,7 +154,21 @@ export function TryFlow() {
         </div>
       )}
 
-      {question && item && (
+      {breathing && step === COUNT && (
+        <div role="status" className="flex flex-1 flex-col items-center justify-center pb-24">
+          <span className="m-pop verdict-card-buy flex h-24 w-32 flex-col items-center justify-center gap-3 rounded-2xl">
+            <span className="text-xs font-bold">TILDA</span>
+            <span aria-hidden className="flex gap-2">
+              {[0, 150, 300].map((delay) => (
+                <span key={delay} className="size-2 rounded-full bg-on-pink motion-safe:animate-bounce" style={{ animationDelay: `${delay}ms` }} />
+              ))}
+            </span>
+          </span>
+          <span className="sr-only">답을 정리하고 있어요</span>
+        </div>
+      )}
+
+      {question && item && !(breathing && step === COUNT) && (
         <div className="flex flex-1 flex-col px-[18px] pt-4">
           <div className="flex items-center gap-3 rounded-2xl bg-surface px-3.5 py-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-2">
@@ -143,7 +187,11 @@ export function TryFlow() {
               </button>
             )}
           </div>
-          <p className="mt-7 text-xs font-bold text-sub">
+          <div aria-hidden className="mt-5 h-1 overflow-hidden rounded-full bg-surface-2">
+            <div className="h-full rounded-full bg-pink motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${(step / COUNT) * 100}%` }} />
+          </div>
+          <div key={step} className="m-slide">
+          <p className="mt-4 text-xs font-bold text-sub">
             {step}/{COUNT} · <span className="text-pink">{question.topic}</span>
           </p>
           <h1 className="mt-2 text-2xl font-bold whitespace-pre-line">{question.title}</h1>
@@ -156,15 +204,17 @@ export function TryFlow() {
                 data-answer={option.code}
                 aria-pressed={answers[question.key] === option.code}
                 onClick={() => {
+                  if (pending.current) return;
                   setAnswers((a) => ({ ...a, [question.key]: option.code }));
                   if (decisionId) trackQuestionAnswered(decisionId, step as 1 | 2 | 3 | 4, question.key, option.code, rejudge);
-                  go(step + 1);
+                  next(step);
                 }}
-                className={`w-full rounded-2xl border bg-surface p-[18px] text-left text-base font-bold ${answers[question.key] === option.code ? "border-[1.5px] border-pink" : "border-line"}`}
+                className={`w-full rounded-2xl border p-[18px] text-left text-base font-bold ${answers[question.key] === option.code ? "border-[1.5px] border-pink bg-pink/15" : "border-line bg-surface"}`}
               >
                 {option.label}
               </button>
             ))}
+          </div>
           </div>
           <button type="button" onClick={back} className="mx-auto mt-auto min-h-11 px-4 py-6 text-xs text-sub underline">
             {step === 1 ? "처음으로" : "이전 질문"}

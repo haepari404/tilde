@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackDecisionSaved, trackDecisionViewed, trackResultAction, type ResultAction } from "@/lib/analytics";
 import { judge3, toAnswers3 } from "@/lib/judge3";
 import { loadSaved, saveItem } from "@/lib/saved";
@@ -20,6 +20,15 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
   const verdict = VERDICT_OF[code];
   const entry = (): SavedItem => ({ ...item, category, answers, qset: 3, reason, chips, decidedAt: Date.now(), verdict: code });
   const [failed, setFailed] = useState(false);
+  // 담은 것을 버튼에서 잠깐 보여 주고 목록으로 간다
+  const [done, setDone] = useState(false);
+  const leave = useRef<ReturnType<typeof setTimeout>>(null);
+  useEffect(
+    () => () => {
+      if (leave.current) clearTimeout(leave.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     // 이미 목록에 있는 상품을 다시 판단했으면 목록도 새 결론으로 바꾼다
@@ -31,11 +40,13 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
   const act = (action: ResultAction) => trackResultAction(action, verdict, decisionId, rejudge);
 
   function save() {
+    if (done) return;
     act("save");
     if (!saveItem(entry())) return setFailed(true);
     trackDecisionSaved(code, decisionId, rejudge);
     queueToast("다시 볼 상품에 담았어요");
-    router.replace("/saved");
+    setDone(true);
+    leave.current = setTimeout(() => router.replace("/saved"), 600);
   }
 
   const shop = (label: string, className: string) => <BuyLink name={item.name} mall={item.mall} label={label} onClick={() => act("shop")} className={className} />;
@@ -47,14 +58,14 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
           <>
             {shop("쇼핑몰에서 보러 가기", primaryClass)}
             <button type="button" className={linkClass} onClick={save}>
-              다시 볼 상품에 담아 두기
+              {done ? "✓ 담았어요" : "다시 볼 상품에 담아 두기"}
             </button>
           </>
         )}
         {verdict === "기다려요" && (
           <>
             <button type="button" className={primaryClass} onClick={save}>
-              다시 볼 상품에 담기
+              {done ? "✓ 담았어요" : "다시 볼 상품에 담기"}
             </button>
             {shop("쇼핑몰에서 지금 가격 보기", linkClass)}
           </>
@@ -73,7 +84,7 @@ export function ResultView({ item, answers, decisionId, onRestart, rejudge }: { 
               다른 상품 물어보기
             </button>
             <button type="button" className={linkClass} onClick={save}>
-              그래도 담아 두기
+              {done ? "✓ 담았어요" : "그래도 담아 두기"}
             </button>
           </>
         )}

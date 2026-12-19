@@ -68,16 +68,16 @@ export function Home() {
         <p className="mt-1 text-base text-sub">장바구니 앞에서 멈춘 상품, 같이 봐요</p>
 
         {/* 파일 창은 브라우저가 자동으로 열지 못하게 해서 홈에서 바로 고른다 */}
-        <label className="mt-11 flex w-full cursor-pointer flex-col items-center rounded-2xl border border-dashed border-line bg-surface-2 px-[18px] pt-6 pb-5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-text">
+        <label className="group mt-11 flex w-full cursor-pointer flex-col items-center rounded-2xl border border-dashed border-line bg-surface-2 px-[18px] pt-6 pb-5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-text">
           <input type="file" accept="image/*" className="sr-only" onChange={pick} />
           {/* Figma 104:17 */}
-          <span aria-hidden className="relative block h-[92px] w-[152px]">
+          <span aria-hidden className="relative block h-[92px] w-[152px] motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:group-active:scale-[0.97]">
             <span className="absolute top-2 left-1.5 flex h-20 w-[94px] -rotate-7 flex-col justify-between rounded-2xl border border-art-line bg-art-surface p-2.5">
               <span className="h-1.5 w-[50px] rounded-full bg-surface-2" />
               <span className="h-1.5 w-[65px] rounded-full bg-surface-2" />
               <span className="h-1.5 w-9 rounded-full bg-surface-2" />
             </span>
-            <span className="absolute top-0.5 left-[50px] block h-[82px] w-[98px] rotate-6 rounded-[14px] bg-pink text-left font-bold text-on-pink drop-shadow-[0_10px_11px_#d61f693d]">
+            <span className="m-float absolute top-0.5 left-[50px] block h-[82px] w-[98px] rotate-6 rounded-[14px] bg-pink text-left font-bold text-on-pink drop-shadow-[0_10px_11px_#d61f693d]">
               <span className="absolute top-2.5 left-2.5 rounded-full bg-on-pink/25 px-1.5 py-0.5 text-[9px] leading-[1.5]">TILDA</span>
               <span className="absolute top-[41px] left-2.5 text-[11px] leading-[1.5] whitespace-nowrap">
                 지금 사도
@@ -90,7 +90,7 @@ export function Home() {
               <img src="/home-spark.svg" alt="" className="absolute top-[5px] left-[23.4px] h-[2.1px] w-[1.7px] rotate-[4.6deg]" />
             </span>
           </span>
-          <span className={`${primaryClass} mt-4`}>사진 고르기</span>
+          <span className={`${primaryClass} mt-4 motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:group-active:scale-[0.97]`}>사진 고르기</span>
           <span className="mt-2.5 text-xs text-sub">29CM · 무신사 · 지그재그 · 오늘의집</span>
         </label>
         <p className="mt-2 text-center text-xs text-sub">사진은 AI가 정보만 읽고, 틸다엔 저장되지 않아요</p>
