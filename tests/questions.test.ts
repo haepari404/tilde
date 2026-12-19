@@ -21,7 +21,7 @@ test("1·2번은 카테고리마다 다르고 3·4번은 공통", () => {
   assert.deepEqual(CATEGORIES.map((c) => questionsFor(c)[1].topic), ["겹치는 옷", "겹치는 물건", "겹치는 제품"]);
   assert.deepEqual(CATEGORIES.map((c) => title(c, 0)), [
     "이 옷, 이번 주에 바로 꺼내 입을 날이 있나요?",
-    "이거 들이면, 당장 어디에 둘지 자리가 보이나요?",
+    "이거 들이면, 당장 어디에 둘지 떠오르나요?",
     "지금 파우치나 데일리 루틴에 바로 들어갈까요?",
   ]);
   assert.deepEqual(CATEGORIES.map((c) => title(c, 1)), [

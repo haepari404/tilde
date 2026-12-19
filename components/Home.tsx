@@ -93,10 +93,10 @@ export function Home() {
           <span className={`${primaryClass} mt-4`}>사진 고르기</span>
           <span className="mt-2.5 text-xs text-sub">29CM · 무신사 · 지그재그 · 오늘의집</span>
         </label>
-        <p className="mt-2 text-center text-xs text-sub">사진은 상품 정보를 읽기 위해 AI에 보내고, 틸다는 저장하지 않아요</p>
+        <p className="mt-2 text-center text-xs text-sub">사진은 AI가 정보만 읽고, 틸다엔 저장되지 않아요</p>
 
         {items.length === 0 ? (
-          <p className="mt-6 text-center text-xs text-sub">아직 담아 둔 상품이 없어서 판정 후 여기에 차곡차곡 쌓여요</p>
+          <p className="mt-6 text-center text-xs text-sub">판정한 상품은 여기에 차곡차곡 쌓여요</p>
         ) : (
           <section aria-label="다시 볼 상품" className="mt-5 border-t border-line pt-4">
             <div className="flex items-center justify-between text-xs font-bold">

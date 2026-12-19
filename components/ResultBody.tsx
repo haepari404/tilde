@@ -47,7 +47,7 @@ export function ResultBody({ item, category, card, onExpand, children }: { item:
         )}
         <div className="mt-3">{children}</div>
       </div>
-      {card.verdict === "기다려요" && <p className="mt-3.5 text-xs text-sub">다시 볼 때 · 이틀 뒤, 다시 볼 상품에서 물어봐요</p>}
+      {card.verdict === "기다려요" && <p className="mt-3.5 text-xs text-sub">이틀 뒤에 보관함에서 한 번 더 물어볼게요</p>}
     </div>
   );
 }
