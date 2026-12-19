@@ -17,3 +17,6 @@ export function savedCard(item: SavedItem): Card | null {
   const reason = item.verdict === "wait" ? waitReason(answers).reason : judge(answers).reason;
   return { verdict, reason, chips: answerLabels(answers, hasSale(item)).slice(0, 2) };
 }
+
+/** 목록에 한 개만 보여 주는 칩. "기다려도"는 [좋은 점, 기다린 이유]로 저장하므로 뒤의 것을 보여 준다 */
+export const summaryChip = (item: SavedItem, card: Card) => (isV3(item) && item.verdict === "wait" ? (card.chips[1] ?? card.chips[0]) : card.chips[0]);

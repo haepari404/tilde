@@ -16,7 +16,8 @@ import { CaptureReading } from "./CaptureReading";
 import { CategorySheet } from "./CategorySheet";
 import { ItemForm } from "./ItemForm";
 import { ResultView } from "./ResultView";
-import { Chevron, Header } from "./ui";
+import { CategoryIcon } from "./CategoryIcon";
+import { Header } from "./ui";
 
 // 단계는 주소의 ?step= 에 둔다. 0=직접 입력, 1~4=질문, 5=결과
 const COUNT = 4;
@@ -110,14 +111,10 @@ export function TryFlow() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <Header onBack={question ? back : undefined} />
+      <Header onBack={question ? back : step === 0 ? () => goHome(router) : undefined} />
 
       {step === 0 && (
         <div className="space-y-4 px-[18px] pt-4 pb-10">
-          <button type="button" aria-expanded onClick={() => goHome(router)} className="flex min-h-[46px] w-full items-center justify-between rounded-2xl border border-line bg-surface px-[15px] text-xs font-bold text-sub">
-            사진이 없다면 직접 입력하기
-            <Chevron dir="up" />
-          </button>
           {isCaptureFailure(failure) && (
             <p role="status" className="rounded-2xl bg-surface-2 px-3.5 py-3 text-xs">
               {FALLBACK_TEXT[failure]}
@@ -130,7 +127,9 @@ export function TryFlow() {
       {question && item && (
         <div className="flex flex-1 flex-col px-[18px] pt-4">
           <div className="flex items-center gap-3 rounded-2xl bg-surface px-3.5 py-3">
-            <span aria-hidden className="size-11 shrink-0 rounded-lg bg-surface-2" />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-2">
+              <CategoryIcon category={category} />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-bold">{item.name}</p>
               <p className="truncate text-xs text-sub">

@@ -6,8 +6,17 @@ import { verdictCard } from "./ui";
 export function VerdictCard({ verdict, category, reason, chips }: { verdict: Verdict; category: Category; reason: string; chips: string[] }) {
   return (
     <div className={`relative min-h-[202px] overflow-hidden rounded-verdict p-5 ${verdictCard[verdict]}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/card-${category}.svg`} alt="" className="pointer-events-none absolute top-3 right-[7px] h-24 w-[110px]" />
+      {verdict === "안 사도 돼요" ? (
+        // 연한 카드에서는 흰 그림이 묻혀서 SVG를 마스크로 쓰고 진한 로즈로 칠한다
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-3 right-[7px] h-24 w-[110px] bg-card-buy-to mask-size-[100%_100%]"
+          style={{ maskImage: `url(/card-${category}.svg)` }}
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/card-${category}.svg`} alt="" className="pointer-events-none absolute top-3 right-[7px] h-24 w-[110px]" />
+      )}
       <div className="relative flex items-center justify-between">
         <span className="text-[11px] font-bold">TILDA</span>
         <span className="flex h-[22px] items-center rounded-full bg-[var(--card-chip)] px-[11px] text-xs font-bold">{CATEGORY_LABEL[category]}</span>

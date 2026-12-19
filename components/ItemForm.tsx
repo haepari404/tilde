@@ -27,7 +27,7 @@ export function ItemForm({ initial, onSubmit }: { initial: Item | null; onSubmit
     <form onSubmit={submit} className="space-y-3 rounded-2xl border border-line bg-surface p-4">
       <fieldset className="min-w-0">
         <legend className={`${label} mb-3`}>쇼핑몰</legend>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {MALLS.map((m) => (
             <button
               key={m}

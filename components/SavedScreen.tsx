@@ -49,9 +49,9 @@ function List() {
     <div className="pb-10">
       <Toast />
       {removed && <UndoToast removed={removed} onUndo={() => undo(removed)} onExpire={expireUndo} />}
-      <Header active count={items.length} />
+      <Header count={0} />
       <div className="px-[18px] pt-4">
-        <h1 className="sr-only">다시 볼 상품</h1>
+        <h1 className="mb-4 text-2xl font-bold">다시 볼 상품</h1>
         {filtering && (
           <div className="mb-4 flex flex-wrap gap-1.5" role="group" aria-label="판정으로 고르기">
             {FILTERS.map(([key, label]) => (

@@ -53,17 +53,21 @@ test("모든 조합: 이유는 '요.'로 끝나고 금지어가 없으며, 판�
 test("1·1·1·1의 문구·이유·칩·rows", () => {
   const r = judge3("living", A("1·1·1·1"));
   assert.equal(r.label, "지금 사도 괜찮아요");
-  assert.equal(r.reason, "받자마자 바로 쓸 자리가 분명하고 품절되면 아쉬울 만큼 마음에 남은 상태예요.");
+  assert.equal(r.reason, "받자마자 바로 쓸 자리가 분명하고, 품절되면 아쉬울 만큼 마음에 남은 상태예요.");
   assert.deepEqual(r.chips, ["바로 쓸 자리 있음", "품절되면 꼭 찾음"]);
   assert.deepEqual(r.rows[0], { topic: "둘 자리", answerLabel: "받자마자 바로 꺼내 쓸 자리가 있어요", lean: "사는 쪽" });
 });
 
 test("이유 조각 고르기 예시", () => {
   const reason = (s: string) => judge3("living", A(s)).reason;
-  assert.equal(reason("3·3·1·1"), "아직 어디에 둘지 구체적이진 않고 이미 비슷한 용도의 물건이 있어요.");
-  assert.equal(reason("1·1·3·3"), "이번 달 예산은 넉넉하진 않고 품절돼도 크게 아쉽지 않은 정도예요.");
+  assert.equal(reason("3·3·1·1"), "어디에 둘지 아직 안 그려지고, 이미 비슷한 용도의 물건이 있어요.");
+  assert.equal(reason("1·1·3·3"), "이번 달 예산은 넉넉하진 않고, 품절돼도 크게 아쉽지 않은 정도예요.");
   assert.equal(reason("1·1·3·1"), "받자마자 바로 쓸 자리가 분명하지만, 이번 달 예산은 넉넉하진 않아요.");
-  assert.equal(reason("2·2·2·1"), "품절되면 아쉬울 만큼 마음에 남은 상태이고 상황이 맞으면 잘 쓸 것 같아요.");
+  assert.equal(reason("2·2·2·1"), "품절되면 아쉬울 만큼 마음에 남은 상태이고, 상황이 맞으면 잘 쓸 것 같아요.");
   assert.equal(judge3("fashion", A("1·1·3·1")).reason, "이번 주 바로 입을 자리가 있지만, 이번 달 예산은 넉넉하진 않아요.");
-  assert.equal(reason("2·2·1·1"), "예산도 무리 없는 선이고 품절되면 아쉬울 만큼 마음에 남은 상태예요.");
+  assert.equal(reason("2·2·1·1"), "예산도 무리 없는 선이고, 품절되면 아쉬울 만큼 마음에 남은 상태예요.");
+});
+
+test("안 사도: 쉼표로 잇고 뒤의 예산 조각은 '예산도'", () => {
+  assert.equal(judge3("living", A("3·1·3·1")).reason, "어디에 둘지 아직 안 그려지고, 이번 달 예산도 넉넉하진 않아요.");
 });

@@ -79,7 +79,7 @@ export function Home() {
             </span>
             <span className="absolute top-0.5 left-[50px] block h-[82px] w-[98px] rotate-6 rounded-[14px] bg-pink text-left font-bold text-on-pink drop-shadow-[0_10px_11px_#d61f693d]">
               <span className="absolute top-2.5 left-2.5 rounded-full bg-on-pink/25 px-1.5 py-0.5 text-[9px] leading-[1.5]">TILDA</span>
-              <span className="absolute top-11 left-2.5 text-[11px] leading-[1.25] whitespace-nowrap">
+              <span className="absolute top-[41px] left-2.5 text-[11px] leading-[1.5] whitespace-nowrap">
                 지금 사도
                 <br />
                 괜찮아요
@@ -90,8 +90,8 @@ export function Home() {
               <img src="/home-spark.svg" alt="" className="absolute top-[5px] left-[23.4px] h-[2.1px] w-[1.7px] rotate-[4.6deg]" />
             </span>
           </span>
-          <span className="mt-3.5 text-base font-bold text-pink">사진 고르기</span>
-          <span className="mt-1 text-xs text-sub">29CM · 무신사 · 지그재그 · 오늘의집</span>
+          <span className={`${primaryClass} mt-4`}>사진 고르기</span>
+          <span className="mt-2.5 text-xs text-sub">29CM · 무신사 · 지그재그 · 오늘의집</span>
         </label>
         <p className="mt-2 text-center text-xs text-sub">사진은 상품 정보를 읽기 위해 AI에 보내고, 틸다는 저장하지 않아요</p>
 
@@ -113,7 +113,7 @@ export function Home() {
         )}
 
         <div className="mt-auto pt-6">
-          <FromHomeLink href="/try" onClick={trackCtaClicked} className={primaryClass}>
+          <FromHomeLink href="/try" onClick={trackCtaClicked} className="flex h-[50px] w-full items-center justify-center rounded-full border border-line text-base font-bold text-sub">
             직접 입력하기
           </FromHomeLink>
         </div>

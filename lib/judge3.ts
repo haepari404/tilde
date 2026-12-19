@@ -59,7 +59,8 @@ export function judge3(category: Category, answers: Answers3, name?: string): Ju
   return {
     verdict,
     label: VERDICT_LABEL[VERDICT_OF[verdict]],
-    reason: `${verdict === "wait" && threes > 0 ? `${first.but},` : first.and} ${second.end}`,
+    // 두 조각은 쉼표로 잇는다. "안 사도"에서 예산이 뒤에 오면 "예산도"
+    reason: `${verdict === "wait" && threes > 0 ? first.but : first.and}, ${verdict === "skip" && used[1] === 2 ? second.end.replace("예산은", "예산도") : second.end}`,
     chips: [first.chip, second.chip],
     rows: questions.map((q, i) => ({ topic: q.topic, answerLabel: picked[i].label, lean: LEAN[codes[i]] })),
   };

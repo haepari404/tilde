@@ -29,7 +29,7 @@ export function Chevron({ dir, className = "size-4" }: { dir: keyof typeof CHEVR
 }
 
 /** 위쪽 줄: 로고와 "다시 볼 상품 N". count를 주면 그 값을 쓰고, 0이면 버튼을 숨긴다 */
-export function Header({ active = false, count, onBack }: { active?: boolean; count?: number; onBack?: () => void }) {
+export function Header({ count, onBack }: { count?: number; onBack?: () => void }) {
   const [stored, setStored] = useState(0);
   useEffect(() => setStored(loadSaved().length), []);
   const n = count ?? stored;
@@ -46,7 +46,7 @@ export function Header({ active = false, count, onBack }: { active?: boolean; co
         </Link>
       </div>
       {n > 0 && (
-        <Link href="/saved" className={`flex h-[33px] items-center rounded-full border px-[13px] text-[14px] font-bold ${active ? "border-pink bg-pink text-bg" : "border-line bg-surface"}`}>
+        <Link href="/saved" className="flex h-[33px] items-center rounded-full border border-line bg-surface px-[13px] text-[14px] font-bold">
           다시 볼 상품 {n}
         </Link>
       )}
