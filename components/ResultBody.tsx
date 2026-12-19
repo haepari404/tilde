@@ -31,17 +31,17 @@ export function ResultBody({ item, category, card, onExpand, children }: { item:
               <Chevron dir={open ? "up" : "down"} />
             </button>
             {open && (
-              <ul className="space-y-3 pb-3">
-                {card.rows.map((row) => (
-                  <li key={row.topic}>
-                    <p className="flex justify-between text-xs text-sub">
-                      <span>{row.topic}</span>
-                      <span className={`font-bold ${row.lean === "사는 쪽" ? "text-logo" : "text-sub"}`}>{row.lean}</span>
-                    </p>
-                    <p className="mt-0.5 text-base font-bold">{row.answerLabel}</p>
-                  </li>
-                ))}
-              </ul>
+              <div className="pt-1 pb-4">
+                <p className="text-xs text-sub">내가 고른 기준 전체</p>
+                <dl className="mt-3 space-y-4">
+                  {card.rows.map((row) => (
+                    <div key={row.topic} className="flex items-start gap-3">
+                      <dt className="w-24 shrink-0 text-xs leading-[22px] whitespace-nowrap text-sub">{row.topic}</dt>
+                      <dd className="min-w-0 flex-1 text-right text-base leading-[22px] font-bold">{row.answerLabel}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             )}
           </div>
         )}
